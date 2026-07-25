@@ -1,0 +1,22 @@
+{
+  "title": "Manage repositories",
+  "close": "close",
+  "added": {
+    "title": "Added repos",
+    "empty": "no repo added yet",
+    "remove": "Remove",
+    "removeAria": "remove {{path}}"
+  },
+  "add": {
+    "title": "Add new",
+    "up": "↑ Up",
+    "upAria": "up",
+    "cta": "Add this repo",
+    "feedback": "Repository added."
+  },
+  "browse": {
+    "loading": "loading…",
+    "empty": "no subfolder here",
+    "hasSdd": "✓ has SDD"
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  columnForSpec, attentionReason, COLUMN_DEFS,
+  columnForSpec, attentionReason, COLUMN_KEYS,
   flattenSpecs, bucketByColumn, matchesQuery, isArchived,
 } from "./kanban";
 import { makeSpec, makeProject, makeTask } from "../test-utils";
@@ -81,9 +81,9 @@ describe("attentionReason", () => {
   });
 });
 
-describe("COLUMN_DEFS", () => {
+describe("COLUMN_KEYS", () => {
   it("tem as 5 colunas na ordem certa", () => {
-    expect(COLUMN_DEFS.map((c) => c.key)).toEqual([
+    expect(COLUMN_KEYS).toEqual([
       "attention", "planning", "planned", "running", "done",
     ]);
   });

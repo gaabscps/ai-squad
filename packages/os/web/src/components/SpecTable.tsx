@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { SpecWithProject } from "../lib/kanbanObserved";
 import { isDormant, DORMANT_AFTER_DAYS } from "../lib/kanbanObserved";
-import { fmtTokens, fmtUsd, fmtRelativeTime } from "../format";
+import { useFormat } from "../useFormat";
 import { SpecJobIndicator } from "./SpecJobIndicator";
-import { STATUS_LABEL } from "../lib/statusLabels";
+import { useDomainLabels } from "../i18n/useDomainLabels";
 
 type SortKey = "project" | "id" | "status" | "phase" | "cost" | "activity";
 
@@ -34,6 +35,10 @@ export function SpecTable({
   onSelect: (item: SpecWithProject) => void;
   featureNameBySession?: Map<string, string>;
 }) {
+  const { t } = useTranslation("board");
+  const { t: tCommon } = useTranslation("common");
+  const { fmtUsd, fmtTokens, fmtRelativeTime } = useFormat();
+  const labels = useDomainLabels();
   const [sortKey, setSortKey] = useState<SortKey>("activity");
   const [asc, setAsc] = useState(false);
 
@@ -52,13 +57,14 @@ export function SpecTable({
     }
   };
 
-  const cols: { key: SortKey; label: string }[] = [
-    { key: "project", label: "projeto" },
-    { key: "id", label: "id" },
-    { key: "status", label: "status" },
-    { key: "phase", label: "modo" },
-    { key: "cost", label: "custo" },
-    { key: "activity", label: "atividade" },
+  // A ordenação usa a chave da coluna; o rótulo vem do namespace board.
+  const cols: { key: SortKey; labelKey: string }[] = [
+    { key: "project", labelKey: "table.col.project" },
+    { key: "id", labelKey: "table.col.id" },
+    { key: "status", labelKey: "table.col.status" },
+    { key: "phase", labelKey: "table.col.mode" },
+    { key: "cost", labelKey: "table.col.cost" },
+    { key: "activity", labelKey: "table.col.activity" },
   ];
 
   const now = Date.now();
@@ -70,13 +76,13 @@ export function SpecTable({
           {cols.map((c) => (
             <th key={c.key}>
               <button type="button" onClick={() => toggle(c.key)}>
-                {c.label}
+                {t(c.labelKey as never)}
                 {sortKey === c.key ? (asc ? " ▲" : " ▼") : ""}
               </button>
             </th>
           ))}
-          <th>feature</th>
-          <th>título</th>
+          <th>{t("table.col.feature")}</th>
+          <th>{t("table.col.title")}</th>
         </tr>
       </thead>
       <tbody>
@@ -90,26 +96,26 @@ export function SpecTable({
             <td className="mono">{it.spec.id}</td>
             <td>
               <span className={`status status-${it.spec.status}`}>
-                {STATUS_LABEL[it.spec.status]}
+                {labels.specStatus(it.spec.status)}
               </span>
               {isDormant(it.spec, now) && (
-                <span className="status-dormant" title={`sem atividade há mais de ${DORMANT_AFTER_DAYS} dias`}>
-                  dormindo
+                <span className="status-dormant" title={t("table.dormant.title", { count: DORMANT_AFTER_DAYS })}>
+                  {t("table.dormant.label")}
                 </span>
               )}
             </td>
-            <td>{it.spec.observed ? "observado" : it.spec.phase}</td>
+            <td>{it.spec.observed ? t("table.mode.observed") : it.spec.phase}</td>
             <td className="mono">
               {it.spec.cost.totalCostUsd === null && it.spec.cost.source === "cost_report" ? (
-                <span className="cost-unpriced">$ indisponível</span>
+                <span className="cost-unpriced">{tCommon("cost.unavailable")}</span>
               ) : (
                 <>
                   {fmtUsd(it.spec.cost.totalCostUsd)} · {fmtTokens(it.spec.cost.totalTokens)}
                   {it.spec.cost.source === "partial" && (() => {
                     const rowTerminal = it.spec.status === "done" || it.spec.status === "abandoned";
                     return rowTerminal
-                      ? <span className="cost-uncaptured"> · custo não capturado</span>
-                      : <span className="cost-preliminary"> · (em coleta)</span>;
+                      ? <span className="cost-uncaptured"> · {tCommon("cost.uncaptured")}</span>
+                      : <span className="cost-preliminary"> · {tCommon("cost.collecting")}</span>;
                   })()}
                 </>
               )}

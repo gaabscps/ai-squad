@@ -32,6 +32,38 @@ describe("DetailDrawer", () => {
     expect(screen.getByText(/2 loops/)).toBeInTheDocument();
   });
 
+  // A faixa de motivo não tinha cobertura: a lib passou a devolver só o kind e
+  // a faixa ficou vazia sem nenhum teste falhar (só o tsc pegou). Estes três
+  // casos travam o contrato entre attentionReason e o rótulo traduzido.
+  describe("faixa de motivo da atenção", () => {
+    it("needs_attention mostra o motivo traduzido", () => {
+      const spec = makeObservedSpec({
+        status: "needs_attention",
+        observed: makeObservedMeta({ attentionKind: "input" }),
+      });
+      render(<DetailDrawer item={item(spec)} onClose={vi.fn()} />);
+      expect(screen.getByText("aguardando sua resposta")).toBeInTheDocument();
+    });
+
+    it("blocked com task identificada nomeia a task", () => {
+      const spec = makeSpec({
+        status: "blocked",
+        tasks: [makeTask({ id: "T-007", state: "blocked" })],
+      });
+      render(<DetailDrawer item={item(spec)} onClose={vi.fn()} />);
+      expect(screen.getByText("T-007 bloqueada")).toBeInTheDocument();
+    });
+
+    it("kind desconhecido cai no rótulo genérico em vez de sumir", () => {
+      const spec = makeObservedSpec({
+        status: "needs_attention",
+        observed: makeObservedMeta({ attentionKind: "kind-que-ainda-nao-existe" }),
+      });
+      render(<DetailDrawer item={item(spec)} onClose={vi.fn()} />);
+      expect(screen.getByText("aguardando você")).toBeInTheDocument();
+    });
+  });
+
   it("loops=1 (passada normal) não conta como retrabalho", () => {
     const spec = makeSpec({ tasks: [makeTask({ id: "T-9", state: "done", loops: 1 })] });
     render(<DetailDrawer item={item(spec)} onClose={vi.fn()} />);
@@ -81,7 +113,7 @@ describe("DetailDrawer", () => {
     expect(within(phases as HTMLElement).getByText("planning")).toBeInTheDocument();
     expect(within(phases as HTMLElement).getByText("orchestration")).toBeInTheDocument();
     expect(within(phases as HTMLElement).getByText("implementation")).toBeInTheDocument();
-    expect(within(phases as HTMLElement).getByText("US$ 6.50")).toBeInTheDocument();
+    expect(within(phases as HTMLElement).getByText("US$ 6,50")).toBeInTheDocument();
   });
 
   it("scopingSuspect: implementation aparece como —", () => {
@@ -287,9 +319,9 @@ describe("AC-019: lista re-deriva do snapshot — linha atualiza ao vivo via WS"
   });
 });
 
-// ─── AC-008 a AC-013: buildStory (Voz A) + PhaseJourney (Voz B) + confiança ──
+// ─── AC-008 a AC-013: useStory (Voz A) + PhaseJourney (Voz B) + confiança ──
 
-describe("AC-008: frase-resumo buildStory visível no topo do painel", () => {
+describe("AC-008: frase-resumo useStory visível no topo do painel", () => {
   it("exibe a frase com status e custo quando source é report", () => {
     const spec = makeSpec({
       status: "running",
@@ -304,7 +336,7 @@ describe("AC-008: frase-resumo buildStory visível no topo do painel", () => {
     const story = screen.getByTestId("drawer-story");
     expect(story).toBeInTheDocument();
     expect(story).toHaveTextContent("em execução");
-    expect(story).toHaveTextContent("$179.23");
+    expect(story).toHaveTextContent("US$ 179,23");
     expect(story).toHaveTextContent("2 tarefas");
   });
 
@@ -346,8 +378,8 @@ describe("AC-009: PhaseJourney (Voz B) visível no painel", () => {
     expect(within(journey as HTMLElement).getByText("planning")).toBeInTheDocument();
     expect(within(journey as HTMLElement).getByText("orchestration")).toBeInTheDocument();
     expect(within(journey as HTMLElement).getByText("implementation")).toBeInTheDocument();
-    expect(within(journey as HTMLElement).getByText("US$ 7.92")).toBeInTheDocument();
-    expect(within(journey as HTMLElement).getByText("US$ 142.06")).toBeInTheDocument();
+    expect(within(journey as HTMLElement).getByText("US$ 7,92")).toBeInTheDocument();
+    expect(within(journey as HTMLElement).getByText("US$ 142,06")).toBeInTheDocument();
   });
 
   it("exibe o total de custo via PhaseJourney", () => {
@@ -359,7 +391,7 @@ describe("AC-009: PhaseJourney (Voz B) visível no painel", () => {
       }),
     });
     render(<DetailDrawer item={item(spec)} onClose={vi.fn()} />);
-    expect(screen.getByTestId("phase-journey-total")).toHaveTextContent("US$ 179.23");
+    expect(screen.getByTestId("phase-journey-total")).toHaveTextContent("US$ 179,23");
   });
 });
 
@@ -904,7 +936,7 @@ describe("DetailDrawer — modo observado: faixa obs-facts", () => {
     });
     render(<DetailDrawer item={item(spec)} onClose={vi.fn()} />);
     const facts = screen.getByTestId("obs-facts");
-    expect(within(facts).getByText("US$ 12.34")).toBeInTheDocument();
+    expect(within(facts).getByText("US$ 12,34")).toBeInTheDocument();
     expect(within(facts).getByText(/aberto em/i)).toBeInTheDocument();
   });
 

@@ -1,0 +1,73 @@
+{
+  "window": {
+    "today": "Hoje",
+    "7d": "7 dias",
+    "30d": "30 dias"
+  },
+  "daily": {
+    "tag": "PRA DAILY",
+    "copy": "copiar",
+    "copied": "copiado ✓",
+    "nothing": "Nada fechou nem travou nesta janela.",
+    "head": "Na janela: {{parts}}.",
+    "delivered_one": "entregou {{count}} feature ({{names}})",
+    "delivered_other": "entregou {{count}} features ({{names}})",
+    "closed_one": "fechou {{count}} sessão{{where}}",
+    "closed_other": "fechou {{count}} sessões{{where}}",
+    "closedWhere": " em {{projects}}",
+    "spent": "gastou {{amount}}",
+    "attention_one": "Agora {{count}} sessão espera você.",
+    "attention_other": "Agora {{count}} sessões esperam você."
+  },
+  "attention": {
+    "title": "PRECISA DE VOCÊ",
+    "sub": "sessões travadas esperando resposta"
+  },
+  "delivery": {
+    "title": "ENTREGA",
+    "features_one": "feature",
+    "features_other": "features",
+    "sessionsClosed": "sessões fechadas",
+    "sub_one": "de {{count}} feature tocada na janela",
+    "sub_other": "de {{count}} features tocadas na janela",
+    "rowMeta_one": "{{closed}}/{{count}} sessão · {{cost}}",
+    "rowMeta_other": "{{closed}}/{{count}} sessões · {{cost}}",
+    "more": "+{{count}} outras — ver na Tabela",
+    "features_zero": "features",
+    "sub_zero": "de {{count}} features tocadas na janela"
+  },
+  "efficiency": {
+    "title": "EFICIÊNCIA",
+    "perSession": "/ sessão",
+    "avg": "custo médio",
+    "trend": "{{arrow}} {{pct}}% vs período anterior",
+    "sparkAria": "custo por período na janela, {{count}} pontos",
+    "sparkEmpty": "sem dados na janela"
+  },
+  "spend": {
+    "title": "GASTO",
+    "activeProjects_one": "{{count}} projeto ativo na janela",
+    "activeProjects_other": "{{count}} projetos ativos na janela",
+    "activeProjects_zero": "{{count}} projetos ativos na janela"
+  },
+  "features": {
+    "col": {
+      "feature": "Feature",
+      "project": "Projeto",
+      "sessions": "Sessões",
+      "cost": "Custo",
+      "status": "Status",
+      "lastActivity": "Última atividade"
+    },
+    "status": {
+      "needs_attention": "precisa de você",
+      "done": "concluída",
+      "idle": "parada",
+      "running": "rodando",
+      "awaiting_deploy": "aguardando deploy"
+    }
+  },
+  "empty": {
+    "archived": "Nenhuma feature arquivada ou dormente."
+  }
+}

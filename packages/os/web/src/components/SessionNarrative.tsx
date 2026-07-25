@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useObservedNarrative } from "../state/useObservedNarrative";
 import type { NarrativeClient } from "../state/narrativeClient";
 import { narrativeClient } from "../state/narrativeClient";
@@ -34,6 +35,8 @@ function ChangeBlock({ change, idx, open }: { change: NarrativeChange; idx: Map<
 export function SessionNarrative({
   projectId, specId, observed, client = narrativeClient,
 }: { projectId: string; specId: string; observed: ObservedMeta; client?: NarrativeClient }) {
+  const { t } = useTranslation("drawer");
+  const { t: tCommon } = useTranslation("common");
   const n = useObservedNarrative(projectId, specId, client);
   const idx = patchIndex(observed);
 
@@ -41,13 +44,13 @@ export function SessionNarrative({
     return (
       <div className="narr-empty">
         <button type="button" className="narr-generate" disabled={n.state === "loading"} onClick={() => n.generate()}>
-          {n.state === "loading" ? "gerando apresentação…" : "gerar apresentação da sessão"}
+          {t(n.state === "loading" ? "narrative.generating" : "narrative.generate")}
         </button>
       </div>
     );
   }
   if (n.state === "error") {
-    return <p className="narr-error">{n.error} · <button type="button" className="narr-retry" onClick={() => n.regenerate()}>tentar de novo</button></p>;
+    return <p className="narr-error">{n.error} · <button type="button" className="narr-retry" onClick={() => n.regenerate()}>{tCommon("actions.retry")}</button></p>;
   }
   const data = n.narrative;
   if (!data) return null;
@@ -55,9 +58,9 @@ export function SessionNarrative({
   return (
     <div className="narr" data-testid="session-narrative">
       <div className="narr-meta">
-        {n.state === "stale" && <span className="narr-stale">desatualizada</span>}
+        {n.state === "stale" && <span className="narr-stale">{t("narrative.stale")}</span>}
         {n.costUsd !== null && <span className="narr-cost">${n.costUsd.toFixed(2)}</span>}
-        <button type="button" className="narr-regen" onClick={() => n.regenerate()}>regerar</button>
+        <button type="button" className="narr-regen" onClick={() => n.regenerate()}>{t("narrative.regenerate")}</button>
       </div>
 
       <p className="narr-tldr">{data.tldr}</p>
@@ -65,17 +68,17 @@ export function SessionNarrative({
 
       {data.changes.length > 0 && (
         <>
-          <h5 className="narr-section">O que mudou</h5>
+          <h5 className="narr-section">{t("narrative.changes")}</h5>
           {data.changes.map((c, i) => <ChangeBlock key={i} change={c} idx={idx} open={i === 0} />)}
         </>
       )}
 
       {data.decisions.length > 0 && (
         <>
-          <h5 className="narr-section">Decisões</h5>
+          <h5 className="narr-section">{t("narrative.decisions")}</h5>
           <ul className="narr-decisions">
             {data.decisions.map((d, i) => (
-              <li key={i}><strong>{d.what}</strong>{d.why && <span className="narr-d-why"> — {d.why}</span>}{d.tradeoff && <span className="narr-d-trade"> · trade-off: {d.tradeoff}</span>}</li>
+              <li key={i}><strong>{d.what}</strong>{d.why && <span className="narr-d-why"> — {d.why}</span>}{d.tradeoff && <span className="narr-d-trade"> {t("narrative.tradeoff", { value: d.tradeoff })}</span>}</li>
             ))}
           </ul>
         </>
@@ -83,7 +86,7 @@ export function SessionNarrative({
 
       {data.verifications.length > 0 && (
         <>
-          <h5 className="narr-section">Verificações</h5>
+          <h5 className="narr-section">{t("narrative.verifications")}</h5>
           <ul className="narr-verifs">
             {data.verifications.map((v, i) => (
               <li key={i} className={v.passed === true ? "ok" : v.passed === false ? "fail" : "unk"}><code>{v.cmd}</code></li>
@@ -94,10 +97,10 @@ export function SessionNarrative({
 
       {(data.prReview.groups.length > 0 || data.prReview.risk) && (
         <div className="narr-pr">
-          <h5 className="narr-section">Ao revisar a PR, espere</h5>
+          <h5 className="narr-section">{t("narrative.prReview")}</h5>
           {data.prReview.groups.map((g, i) => (
             <div key={i} className="narr-pr-group">
-              <span className="narr-pr-label">{g.label}{g.lookFirst && <span className="narr-pr-first"> — olhe primeiro</span>}</span>
+              <span className="narr-pr-label">{g.label}{g.lookFirst && <span className="narr-pr-first"> {t("narrative.lookFirst")}</span>}</span>
               <span className="narr-pr-files mono">{g.files.join(" · ")}</span>
             </div>
           ))}

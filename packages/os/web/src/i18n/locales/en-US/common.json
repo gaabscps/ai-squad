@@ -1,0 +1,22 @@
+{
+  "value": {
+    "none": "—",
+    "partial": "(partial)"
+  },
+  "state": {
+    "loading": "loading…",
+    "error": "something went wrong"
+  },
+  "actions": {
+    "retry": "Try again",
+    "close": "close",
+    "copy": "Copy",
+    "copied": "Copied!"
+  },
+  "cost": {
+    "unavailable": "$ unavailable",
+    "uncaptured": "cost not captured",
+    "collecting": "(collecting)",
+    "tokens": "{{amount}} tokens"
+  }
+}

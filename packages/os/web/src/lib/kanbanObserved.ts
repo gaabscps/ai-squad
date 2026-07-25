@@ -9,13 +9,12 @@ export type { SpecWithProject } from "./kanban";
 
 export type ColumnKey = "attention" | "running" | "deploy" | "done";
 
-/** Definições das 4 colunas do board observado, na ordem de exibição. */
-export const COLUMN_DEFS: { key: ColumnKey; label: string }[] = [
-  { key: "attention", label: "Precisa de você" },
-  { key: "running",   label: "Em andamento"    },
-  { key: "deploy",    label: "Aguardando deploy" },
-  { key: "done",      label: "Pronto"           },
-];
+/**
+ * As 4 colunas do board observado, na ordem de exibição. Só a chave: o rótulo
+ * é responsabilidade da camada de apresentação (board:column.<key>), porque
+ * esta lib é pura e não conhece idioma.
+ */
+export const COLUMN_KEYS: ColumnKey[] = ["attention", "running", "deploy", "done"];
 
 // ─── Mapeamento spec → coluna ──────────────────────────────────────────────────
 
@@ -44,36 +43,29 @@ export function columnForSpec(spec: Spec): ColumnKey {
 // desconhecidos sem quebrar o TypeScript — kinds conhecidos são os 5 listados, mas
 // versões futuras do coletor podem emitir novos valores que o card exibe genericamente.
 export interface AttentionReason {
-  kind: string; // known: "input" | "unreadable" | "blocked" | "escalated" | "paused"
-  label: string;
+  kind: string;      // known: "input" | "unreadable" | "blocked" | "escalated" | "paused"
+  taskId?: string;   // só em blocked, quando dá pra apontar a task travada
 }
-
-// Rótulos para os kinds de atenção conhecidos; kinds desconhecidos caem no
-// genérico "aguardando você" para compatibilidade futura sem quebrar a UI.
-const ATTENTION_KIND_LABEL: Record<string, string> = {
-  input: "aguardando sua resposta",
-};
 
 /**
  * Motivo de a spec estar em "Precisa de você"; null se não estiver.
- * Kinds novos: input → aguarda resposta do usuário; unreadable → session.yml ilegível.
- * Para needs_attention, lê spec.observed.attentionKind (fallback "input") e
- * mapeia para o label correspondente; kinds desconhecidos → "aguardando você".
+ * Devolve só o IDENTIFICADOR do motivo: o rótulo é responsabilidade da camada
+ * de apresentação (domain:attention.<kind>), porque esta lib não conhece idioma.
+ * Para needs_attention, lê spec.observed.attentionKind (fallback "input");
+ * kinds desconhecidos passam adiante e a UI resolve no rótulo genérico.
  */
 export function attentionReason(spec: Spec): AttentionReason | null {
   if (spec.status === "needs_attention") {
-    const rawKind = spec.observed?.attentionKind ?? "input";
-    const label = ATTENTION_KIND_LABEL[rawKind] ?? "aguardando você";
-    return { kind: rawKind, label };
+    return { kind: spec.observed?.attentionKind ?? "input" };
   }
-  if (spec.status === "unreadable")      return { kind: "unreadable", label: "session.yml ilegível"    };
+  if (spec.status === "unreadable") return { kind: "unreadable" };
   // Mantém compatibilidade de STATUS com statuses SDD que também caem em attention (health.auditException não é consultado aqui)
   if (spec.status === "blocked") {
     const blocked = spec.tasks.find((t) => t.state === "blocked");
-    return { kind: "blocked", label: blocked ? `${blocked.id} bloqueada` : "bloqueado" };
+    return blocked ? { kind: "blocked", taskId: blocked.id } : { kind: "blocked" };
   }
-  if (spec.status === "escalated") return { kind: "escalated", label: "decisão humana" };
-  if (spec.status === "paused")    return { kind: "paused",    label: "pausado"        };
+  if (spec.status === "escalated") return { kind: "escalated" };
+  if (spec.status === "paused")    return { kind: "paused" };
   return null;
 }
 

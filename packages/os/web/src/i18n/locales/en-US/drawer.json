@@ -1,0 +1,193 @@
+{
+  "story": {
+    "openedAgo": "opened {{when}}",
+    "decisions_one": "{{count}} decision",
+    "decisions_other": "{{count}} decisions",
+    "verifications_one": "{{count}} verification",
+    "verifications_other": "{{count}} verifications",
+    "noCostYet": "no cost yet",
+    "noCostRecorded": "no cost recorded",
+    "tasks_one": "{{count}} task",
+    "tasks_other": "{{count}} tasks",
+    "blocked_one": "{{count}} blocked",
+    "blocked_other": "{{count}} blocked",
+    "lowConfidenceCost": "low-confidence cost",
+    "dominantPhase": "dominant phase: {{phase}}"
+  },
+  "task": {
+    "loops_one": "↻ {{count}} loop",
+    "loops_other": "↻ {{count}} loops",
+    "tokens": "{{amount}} tok",
+    "summary": {
+      "label": "✨ Summary",
+      "generatedAt": "generated {{time}}",
+      "regenerate": "↻ regenerate",
+      "generate": "generate summary",
+      "hintReady": "click to generate an explanation of what was done in this task",
+      "hintEmpty": "nothing to summarize",
+      "loading": "generating…",
+      "stale": "out of date — regenerate to reflect recent progress",
+      "cost": "cost of this generation · {{amount}}",
+      "costTitle": "real cost reported by the Claude CLI (includes the context overhead of local hooks)"
+    },
+    "details": {
+      "summary": "Technical details",
+      "noDispatches": "no dispatches recorded",
+      "whatWasDone": "What was done ({{count}})",
+      "filesChanged": "Files changed ({{count}})",
+      "findings": "Review findings ({{count}})",
+      "tests": "Tests ({{count}})",
+      "loopHistory": "Loop history",
+      "loopNum": "loop {{n}}",
+      "dispatchTag": "{{role}} · loop {{loop}}"
+    }
+  },
+  "phaseJourney": {
+    "empty": "no cost data",
+    "notRunYet": "not run yet",
+    "partial": "partial",
+    "unreliable": "unreliable",
+    "noPhases": "phase data unavailable",
+    "total": "total"
+  },
+  "timeline": {
+    "dev": {
+      "open": "Opened",
+      "close": "Closed",
+      "block": "Blocked",
+      "edit": "Edited",
+      "decision": "Decided",
+      "verify": "Verified",
+      "run": "Ran"
+    },
+    "product": {
+      "open": "Opened",
+      "close": "Closed",
+      "block": "Question raised",
+      "decision": "Decision",
+      "why": "why?"
+    },
+    "waiting": "waiting",
+    "loose": "approximate time (recording order)",
+    "empty": "no markers recorded"
+  },
+  "narrative": {
+    "generate": "generate session walkthrough",
+    "generating": "generating walkthrough…",
+    "regenerate": "regenerate",
+    "stale": "out of date",
+    "changes": "What changed",
+    "decisions": "Decisions",
+    "verifications": "Verifications",
+    "prReview": "When reviewing the PR, expect",
+    "lookFirst": "— look here first",
+    "tradeoff": "· trade-off: {{value}}"
+  },
+  "product": {
+    "generate": "generate session summary",
+    "generating": "generating summary…",
+    "regenerate": "regenerate",
+    "stale": "out of date",
+    "sealed": "sealed",
+    "decided": "What was decided",
+    "open": "Still open",
+    "next": "Next step",
+    "deliverable": "Deliverable",
+    "rejected": "· dropped: {{value}}",
+    "inferred": "Inferred from the conversation — double-check before using."
+  },
+  "delivery": {
+    "empty": "no delivery report yet",
+    "more": "read the full report ({{count}} answers)",
+    "acsSummary": "Acceptance criteria — {{parts}}",
+    "fullNarrative": "see the full narrative →"
+  },
+  "jira": {
+    "title": "Copy to Jira",
+    "summaryLabel": "Summary (issue title)",
+    "bodyLabel": "Description (paste into the issue body)",
+    "copySummary": "copy summary",
+    "copyBody": "copy description",
+    "copied": "copied ✓"
+  },
+  "export": {
+    "loading": "loading…",
+    "notObserved": "session not observed",
+    "print": "print / PDF",
+    "product": "PRODUCT",
+    "observed": "OBSERVED",
+    "cost": "cost",
+    "opened": "opened",
+    "closed": "closed",
+    "duration": "duration"
+  },
+  "section": {
+    "timeline": "Timeline",
+    "productSummary": "Session summary",
+    "narrative": "Session walkthrough",
+    "deliveryReport": "Delivery report",
+    "phases": "Phases",
+    "costJourney": "Cost journey"
+  },
+  "attention": {
+    "label": "🧭 What to do here",
+    "regenerate": "↻ regenerate",
+    "generate": "What do I need to do here?",
+    "hint": "click to diagnose why it stopped and what to do",
+    "loading": "generating…",
+    "stale": "out of date — regenerate to reflect recent progress",
+    "costTitle": "real cost reported by the Claude CLI",
+    "cost": "cost of this generation · {{amount}}",
+    "handoff": "Copy prompt for Claude Code",
+    "handoffCopied": "copied ✓"
+  },
+  "specSummary": {
+    "label": "✨ Feature summary",
+    "generatedAt": "generated {{time}}",
+    "regenerate": "↻ regenerate",
+    "generate": "generate summary",
+    "noSpec": "no spec.md available",
+    "hint": "click to generate an explanation of this feature",
+    "loading": "generating…",
+    "stale": "regenerate — spec.md changed"
+  },
+  "job": {
+    "queued": "queued",
+    "generating": "generating",
+    "streaming": "streaming",
+    "aria": "Diagnosis in progress",
+    "ready": "✓ ready",
+    "readyAria": "Diagnosis complete",
+    "error": "! error",
+    "errorAria": "Diagnosis error"
+  },
+  "head": {
+    "aria": "detail {{spec}}",
+    "fullscreen": "full screen ↗",
+    "fullscreenTitle": "open full screen (to export / Jira)",
+    "close": "close",
+    "observed": "OBSERVED"
+  },
+  "facts": {
+    "tokens": "tokens",
+    "openedAt": "opened at",
+    "closedAt": "closed at",
+    "duration": "duration",
+    "preliminary": "preliminary",
+    "preliminaryTitle": "raw sum of costs/*.json — cost-report.json not published yet",
+    "uncapturedTitle": "session closed without a published cost-report.json — value is the sum of snapshots",
+    "drift": "⚠ inconsistent state in session.yml"
+  },
+  "cost": {
+    "title": "Cost",
+    "partial": "$ partial",
+    "input": "input",
+    "output": "output",
+    "cacheRead": "cache read",
+    "cacheCreation": "cache creation"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "empty": "no tasks yet"
+  }
+}

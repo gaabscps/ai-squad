@@ -1,0 +1,66 @@
+{
+  "specStatus": {
+    "running": "running",
+    "paused": "paused",
+    "blocked": "blocked",
+    "done": "done",
+    "escalated": "escalated",
+    "needs_attention": "needs you",
+    "abandoned": "abandoned",
+    "unreadable": "unreadable"
+  },
+  "taskState": {
+    "pending": "pending",
+    "running": "running",
+    "done": "done",
+    "blocked": "blocked"
+  },
+  "verdict": {
+    "approved": "Approved",
+    "approved_with_caveats": "Approved with caveats",
+    "needs_changes": "Needs changes",
+    "blocked": "Blocked",
+    "needs_human_review": "Needs human review"
+  },
+  "confidence": {
+    "recorded": "recorded",
+    "inferred": "inferred",
+    "not_recorded": "not recorded"
+  },
+  "acClassification": {
+    "met": "met",
+    "partially_met": "partially met",
+    "not_met": "not met",
+    "not_validated": "not validated"
+  },
+  "deliveryAnswer": {
+    "what_was_done": "What was delivered",
+    "how_it_was_done": "How it was done",
+    "why_this_way": "Why this way",
+    "deviations_from_plan": "Deviations from plan",
+    "acceptance_criteria": "Acceptance criteria",
+    "evidence": "Evidence",
+    "impacts": "Impacts",
+    "out_of_scope": "Out of scope",
+    "risks_and_pending": "Risks and pending items",
+    "how_to_validate": "How to validate",
+    "final_verdict": "Final verdict"
+  },
+  "attention": {
+    "input": "waiting on your reply",
+    "unreadable": "unreadable session.yml",
+    "blocked": "blocked",
+    "blocked_task": "{{task}} blocked",
+    "escalated": "human decision",
+    "paused": "paused",
+    "unknown": "waiting on you"
+  },
+  "flag": {
+    "auditException": "audit exception"
+  },
+  "error": {
+    "OUTSIDE_HOME": "that folder is outside your home",
+    "NOT_A_DIR": "that path does not exist or is not a folder",
+    "unknown": "could not complete the action"
+  }
+}

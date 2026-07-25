@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { FeatureWithProject } from "../lib/kanbanFeatures";
 import type { SpecWithProject } from "../lib/kanban";
 import { StatusBadge } from "./StatusBadge";
-import { fmtUsd, fmtTokens } from "../format";
+import { useFormat } from "../useFormat";
 
 // Mensagem de correção manual enviada ao servidor via WS (Task 6: feature:*).
 export interface FeatureActionMsg {
@@ -31,6 +32,7 @@ function SessionRow({
   onSelectSession: (s: SpecWithProject) => void;
   onFeatureAction?: (msg: FeatureActionMsg) => void;
 }) {
+  const { t } = useTranslation("board");
   const [moving, setMoving] = useState(false);
   const targets = knownFeatures.filter((kf) => kf.id !== currentFeatureId);
 
@@ -44,7 +46,7 @@ function SessionRow({
       {onFeatureAction && (
         moving ? (
           <select
-            aria-label={`nova feature de ${s.spec.id}`}
+            aria-label={t("card.move.aria", { session: s.spec.id })}
             defaultValue=""
             onChange={(e) => {
               const value = e.target.value;
@@ -53,15 +55,19 @@ function SessionRow({
               setMoving(false);
             }}
           >
-            <option value="" disabled>escolher…</option>
+            <option value="" disabled>{t("card.move.placeholder")}</option>
             {targets.map((kf) => (
               <option key={kf.id} value={kf.id}>{kf.name}</option>
             ))}
-            <option value="__none__">Sem feature</option>
+            <option value="__none__">{t("card.move.none")}</option>
           </select>
         ) : (
-          <button type="button" aria-label={`mover ${s.spec.id}`} onClick={() => setMoving(true)}>
-            mover
+          <button
+            type="button"
+            aria-label={t("card.actions.moveAria", { session: s.spec.id })}
+            onClick={() => setMoving(true)}
+          >
+            {t("card.actions.move")}
           </button>
         )
       )}
@@ -85,11 +91,14 @@ export function FeatureCard({
   onFeatureAction?: (msg: FeatureActionMsg) => void;
   knownFeatures?: { id: string; name: string }[];
 }) {
+  const { t } = useTranslation("board");
+  const { t: tCommon } = useTranslation("common");
+  const { fmtUsd, fmtTokens } = useFormat();
   const [open, setOpen] = useState(false);
   const f = item.feature;
   const cost =
     f.cost.totalCostUsd !== null ? fmtUsd(f.cost.totalCostUsd)
-    : f.cost.totalTokens > 0 ? `${fmtTokens(f.cost.totalTokens)} tokens`
+    : f.cost.totalTokens > 0 ? t("card.tokens", { amount: fmtTokens(f.cost.totalTokens) })
     : null;
 
   const draggableCard = Boolean(onFeatureAction) && f.status !== "needs_attention";
@@ -107,36 +116,47 @@ export function FeatureCard({
         aria-expanded={open}>
         <span className="fcard-name">{f.name}</span>
         {f.key && <span className="fcard-key">{f.key}</span>}
-        {f.orphan && <span className="fcard-tag">sem feature</span>}
+        {f.orphan && <span className="fcard-tag">{t("card.tag.orphan")}</span>}
         {f.jira?.status && <span className="fcard-jira">{f.jira.status}</span>}
-        {f.status === "awaiting_deploy" && <span className="fcard-tag">aguardando deploy</span>}
+        {f.status === "awaiting_deploy" && <span className="fcard-tag">{t("card.tag.awaitingDeploy")}</span>}
         {f.status === "done" && f.doneSource && (
-          <span className="fcard-tag">entregue · {f.doneSource === "jira" ? "Jira" : "manual"}</span>
+          <span className="fcard-tag">
+            {t("card.tag.delivered", {
+              source: t(f.doneSource === "jira" ? "card.deliverySource.jira" : "card.deliverySource.manual"),
+            })}
+          </span>
         )}
       </button>
       <div className="fcard-meta">
-        <span>{f.delivery.sessionsClosed}/{f.delivery.sessionsTotal} sessões</span>
-        {cost && <span>{cost}{f.cost.incomplete ? " (parcial)" : ""}</span>}
+        <span>
+          {t("card.sessions", {
+            closed: f.delivery.sessionsClosed,
+            count: f.delivery.sessionsTotal,
+          })}
+        </span>
+        {cost && <span>{cost}{f.cost.incomplete ? ` ${tCommon("value.partial")}` : ""}</span>}
         {f.attention.count > 0 && (
-          <span className="fcard-attention-count">{f.attention.count} aguardando você</span>
+          <span className="fcard-attention-count">
+            {t("card.attentionCount", { count: f.attention.count })}
+          </span>
         )}
-        {f.status === "idle" && <span className="fcard-hint">sessões fechadas — marcar entregue?</span>}
+        {f.status === "idle" && <span className="fcard-hint">{t("card.hint.idle")}</span>}
         {onFeatureAction && f.status !== "awaiting_deploy" && f.status !== "done" && (
           <button type="button" className="fcard-action"
             onClick={() => onFeatureAction({ type: "feature:setDelivery", projectId: item.projectId, featureId: f.id, state: "awaiting_deploy" })}>
-            marcar aguardando deploy
+            {t("card.actions.markAwaitingDeploy")}
           </button>
         )}
         {onFeatureAction && f.status !== "done" && (
           <button type="button" className="fcard-action"
             onClick={() => onFeatureAction({ type: "feature:setDelivery", projectId: item.projectId, featureId: f.id, state: "done" })}>
-            marcar como entregue
+            {t("card.actions.markDone")}
           </button>
         )}
         {onFeatureAction && (f.status === "awaiting_deploy" || f.status === "done") && (
           <button type="button" className="fcard-action"
             onClick={() => onFeatureAction({ type: "feature:setDelivery", projectId: item.projectId, featureId: f.id, state: "open" })}>
-            reabrir
+            {t("card.actions.reopen")}
           </button>
         )}
       </div>

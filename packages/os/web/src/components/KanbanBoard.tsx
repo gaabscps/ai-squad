@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { FeatureWithProject } from "../lib/kanbanFeatures";
 import { bucketFeaturesByColumn } from "../lib/kanbanFeatures";
 import type { SpecWithProject } from "../lib/kanban";
-import { COLUMN_DEFS, type ColumnKey } from "../lib/kanbanObserved";
+import { COLUMN_KEYS, type ColumnKey } from "../lib/kanbanObserved";
 import { FeatureCard, type FeatureActionMsg } from "./FeatureCard";
 
 // Mapa de coluna → state que soltar um card ali dispara (mesma mensagem que os
@@ -32,21 +33,22 @@ export function KanbanBoard({
   onFeatureAction?: (msg: FeatureActionMsg) => void;
   knownFeaturesByProject?: Map<string, { id: string; name: string }[]>;
 }) {
+  const { t } = useTranslation("board");
   const buckets = bucketFeaturesByColumn(items);
   const [dragOverCol, setDragOverCol] = useState<ColumnKey | null>(null);
 
   return (
     <div className="kboard">
-      {COLUMN_DEFS.map((c) => {
-        const dropState = DROP_STATE[c.key];
+      {COLUMN_KEYS.map((col) => {
+        const dropState = DROP_STATE[col];
         return (
           <section
-            className={`kcol${dragOverCol === c.key ? " kcol-dragover" : ""}`}
-            data-col={c.key}
-            key={c.key}
+            className={`kcol${dragOverCol === col ? " kcol-dragover" : ""}`}
+            data-col={col}
+            key={col}
             onDragOver={dropState ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; } : undefined}
-            onDragEnter={dropState ? (e) => { e.preventDefault(); setDragOverCol(c.key); } : undefined}
-            onDragLeave={dropState ? () => setDragOverCol((cur) => (cur === c.key ? null : cur)) : undefined}
+            onDragEnter={dropState ? (e) => { e.preventDefault(); setDragOverCol(col); } : undefined}
+            onDragLeave={dropState ? () => setDragOverCol((cur) => (cur === col ? null : cur)) : undefined}
             onDrop={dropState ? (e) => {
               e.preventDefault();
               setDragOverCol(null);
@@ -63,13 +65,13 @@ export function KanbanBoard({
           >
             <header className="kcol-head">
               <span className="kcol-dot" />
-              <span className="kcol-label">{c.label}</span>
-              <span className="kcol-count">{buckets[c.key].length}</span>
+              <span className="kcol-label">{t(`column.${col}` as const)}</span>
+              <span className="kcol-count">{buckets[col].length}</span>
             </header>
-            {buckets[c.key].length === 0 ? (
-              <p className="kcol-empty">nada aqui</p>
+            {buckets[col].length === 0 ? (
+              <p className="kcol-empty">{t("column.empty")}</p>
             ) : (
-              buckets[c.key].map((it) => (
+              buckets[col].map((it) => (
                 <FeatureCard
                   key={`${it.projectId}/${it.feature.id}`}
                   item={it}

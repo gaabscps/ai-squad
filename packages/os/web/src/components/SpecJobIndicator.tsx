@@ -1,10 +1,5 @@
+import { useTranslation } from "react-i18next";
 import { useDiagnosisJobs } from "../state/diagnosisJobs";
-
-const STEP_LABELS: Record<string, string> = {
-  queued: "na fila",
-  generating: "gerando",
-  streaming: "streamando",
-};
 
 const ACTIVE_STATES = new Set(["queued", "generating", "streaming"]);
 
@@ -15,17 +10,19 @@ interface Props {
 
 export function SpecJobIndicator({ projectId, specId }: Props) {
   const { getJob } = useDiagnosisJobs();
+  const { t } = useTranslation("drawer");
   const job = getJob(projectId, specId);
 
   if (!job) return null;
 
   if (ACTIVE_STATES.has(job.state)) {
+    const stepLabel = t(`job.${job.state}` as never, { defaultValue: job.state });
     return (
-      <div className="spec-job-indicator" aria-label="Diagnóstico em andamento">
-        <div className="spec-job-bar" role="progressbar" aria-valuetext={STEP_LABELS[job.state] ?? job.state}>
+      <div className="spec-job-indicator" aria-label={t("job.aria")}>
+        <div className="spec-job-bar" role="progressbar" aria-valuetext={stepLabel}>
           <div className="spec-job-bar-fill" />
         </div>
-        <span className="spec-job-label">{STEP_LABELS[job.state] ?? job.state}</span>
+        <span className="spec-job-label">{stepLabel}</span>
       </div>
     );
   }
@@ -33,8 +30,8 @@ export function SpecJobIndicator({ projectId, specId }: Props) {
   if (job.state === "ready" && !job.seen) {
     return (
       <div className="spec-job-indicator">
-        <span className="spec-job-badge spec-job-badge--success" aria-label="Diagnóstico concluído">
-          ✓ pronto
+        <span className="spec-job-badge spec-job-badge--success" aria-label={t("job.readyAria")}>
+          {t("job.ready")}
         </span>
       </div>
     );
@@ -43,8 +40,8 @@ export function SpecJobIndicator({ projectId, specId }: Props) {
   if (job.state === "error" && !job.seen) {
     return (
       <div className="spec-job-indicator">
-        <span className="spec-job-badge spec-job-badge--error" aria-label="Erro no diagnóstico">
-          ! erro
+        <span className="spec-job-badge spec-job-badge--error" aria-label={t("job.errorAria")}>
+          {t("job.error")}
         </span>
       </div>
     );

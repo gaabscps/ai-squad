@@ -9,17 +9,47 @@ function make(over: Partial<OverviewData> = {}): OverviewData {
     delivery: { featuresDelivered: 0, sessionsClosed: 0, featuresTouched: 0, items: [] },
     efficiency: { avgCostPerSession: null, sessionsWithCost: 0, trendPct: null, p50: null, p95: null, spark: [] },
     spend: { totalUsd: null, incomplete: false, byProject: [], activeProjects: 0 },
-    dailyLine: "Na janela: entregou 1 feature (Export).",
+    daily: { deliveredCount: 1, deliveredNames: ["Export"], closedCount: 0, closedProjects: [], spendUsd: null, attentionCount: 0 },
     featureRows: [{ projectId: "P", featureId: "F1", name: "Export de fatura", projectName: "p", key: "PAY-1", orphan: false, status: "running", doneSource: null, sessionsClosed: 0, sessionsTotal: 1, costUsd: 12, costIncomplete: false, lastActivityAt: null }],
     ...over,
   };
 }
 
+// A frase da daily é montada AQUI (não mais na lib), a partir dos fatos, com
+// plural vindo do i18next. Os testes dos fatos vivem em lib/overview.daily.test.ts.
 describe("OverviewPage — daily + janela + tabela", () => {
-  it("mostra a dailyLine e a tabela de features", () => {
+  it("mostra a frase da daily e a tabela de features", () => {
     render(<OverviewPage data={make()} window="7d" onWindow={() => {}} onDrill={{ attentionSession: () => {}, feature: () => {}, toTable: () => {} }} />);
     expect(screen.getByText(/entregou 1 feature/)).toBeInTheDocument();
     expect(screen.getByText("Export de fatura")).toBeInTheDocument();
+  });
+
+  it("frase honesta quando nada aconteceu na janela e nada trava", () => {
+    const vazio = make({ daily: { deliveredCount: 0, deliveredNames: [], closedCount: 0, closedProjects: [], spendUsd: null, attentionCount: 0 } });
+    render(<OverviewPage data={vazio} window="7d" onWindow={() => {}} onDrill={{ attentionSession: () => {}, feature: () => {}, toTable: () => {} }} />);
+    expect(screen.getByText("Nada fechou nem travou nesta janela.")).toBeInTheDocument();
+  });
+
+  it("singular e plural das sessões fechadas vêm do i18next", () => {
+    const um = make({ daily: { deliveredCount: 0, deliveredNames: [], closedCount: 1, closedProjects: ["p"], spendUsd: null, attentionCount: 0 } });
+    const { unmount } = render(<OverviewPage data={um} window="7d" onWindow={() => {}} onDrill={{ attentionSession: () => {}, feature: () => {}, toTable: () => {} }} />);
+    expect(screen.getByText(/fechou 1 sessão em p/)).toBeInTheDocument();
+    unmount();
+
+    const dois = make({ daily: { deliveredCount: 0, deliveredNames: [], closedCount: 2, closedProjects: ["p"], spendUsd: null, attentionCount: 0 } });
+    render(<OverviewPage data={dois} window="7d" onWindow={() => {}} onDrill={{ attentionSession: () => {}, feature: () => {}, toTable: () => {} }} />);
+    expect(screen.getByText(/fechou 2 sessões em p/)).toBeInTheDocument();
+  });
+
+  it("singular e plural das sessões em atenção vêm do i18next", () => {
+    const um = make({ daily: { deliveredCount: 0, deliveredNames: [], closedCount: 0, closedProjects: [], spendUsd: null, attentionCount: 1 } });
+    const { unmount } = render(<OverviewPage data={um} window="7d" onWindow={() => {}} onDrill={{ attentionSession: () => {}, feature: () => {}, toTable: () => {} }} />);
+    expect(screen.getByText(/1 sessão espera você/)).toBeInTheDocument();
+    unmount();
+
+    const duas = make({ daily: { deliveredCount: 0, deliveredNames: [], closedCount: 0, closedProjects: [], spendUsd: null, attentionCount: 2 } });
+    render(<OverviewPage data={duas} window="7d" onWindow={() => {}} onDrill={{ attentionSession: () => {}, feature: () => {}, toTable: () => {} }} />);
+    expect(screen.getByText(/2 sessões esperam você/)).toBeInTheDocument();
   });
 
   it("seletor de janela chama onWindow", () => {

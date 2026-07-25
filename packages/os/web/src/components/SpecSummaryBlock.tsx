@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Markdown } from "./Markdown";
 import { ModelSelector } from "./ModelSelector";
 import { modelLabel } from "../lib/modelLabel";
 import type { ModelAlias } from "../lib/modelLabel";
 import { useSpecSummary } from "../state/useSpecSummary";
+import { useFormat } from "../useFormat";
 import { specSummaryClient, type SpecSummaryClient } from "../state/specSummaryClient";
 
 interface SpecSummaryBlockProps {
@@ -19,6 +21,8 @@ export function SpecSummaryBlock({
   specPath,
   client = specSummaryClient,
 }: SpecSummaryBlockProps) {
+  const { t } = useTranslation("drawer");
+  const { locale } = useFormat();
   const [model, setModel] = useState<ModelAlias>("haiku");
   const hasSpec = specPath != null;
   const s = useSpecSummary(projectId, specId, client);
@@ -35,10 +39,10 @@ export function SpecSummaryBlock({
   return (
     <section className="spec-summary" data-state={s.state}>
       <header className="spec-summary-head">
-        <span className="spec-summary-label">✨ Resumo da feature</span>
+        <span className="spec-summary-label">{t("specSummary.label")}</span>
         {s.state === "ready" && s.generatedAt && (
           <span className="spec-summary-meta">
-            gerado {new Date(s.generatedAt).toLocaleTimeString()}
+            {t("specSummary.generatedAt", { time: new Date(s.generatedAt).toLocaleTimeString(locale) })}
             {label && <> · {label}</>}
           </span>
         )}
@@ -48,7 +52,7 @@ export function SpecSummaryBlock({
             className="spec-summary-btn"
             onClick={() => s.generate(model)}
           >
-            ↻ regerar
+            {t("specSummary.regenerate")}
           </button>
         )}
         {isEmpty && (
@@ -64,23 +68,23 @@ export function SpecSummaryBlock({
               onClick={() => s.generate(model)}
               disabled={!hasSpec}
             >
-              gerar resumo
+              {t("specSummary.generate")}
             </button>
           </>
         )}
       </header>
 
       {!hasSpec && (
-        <p className="spec-summary-hint">sem spec.md disponível</p>
+        <p className="spec-summary-hint">{t("specSummary.noSpec")}</p>
       )}
       {hasSpec && s.state === "idle" && (
-        <p className="spec-summary-hint">clique para gerar uma explicação desta feature</p>
+        <p className="spec-summary-hint">{t("specSummary.hint")}</p>
       )}
       {hasSpec && s.state === "loading" && (
-        <p className="spec-summary-hint">gerando…</p>
+        <p className="spec-summary-hint">{t("specSummary.loading")}</p>
       )}
       {hasSpec && s.state === "stale" && (
-        <p className="spec-summary-warn">regerar — spec.md foi modificado</p>
+        <p className="spec-summary-warn">{t("specSummary.stale")}</p>
       )}
       {hasSpec && s.state === "error" && (
         <p className="spec-summary-warn">{s.error}</p>

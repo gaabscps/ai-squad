@@ -1,5 +1,6 @@
+import { useTranslation } from "react-i18next";
 import type { CostRollup, CostPhaseBreakdown } from "../../../src/store/types";
-import { fmtUsd } from "../format";
+import { useFormat } from "../useFormat";
 
 const PHASES: (keyof CostPhaseBreakdown)[] = [
   "planning",
@@ -16,11 +17,13 @@ function PhaseRow({
   value: number | null | undefined;
   isPartial: boolean;
 }) {
+  const { t } = useTranslation("drawer");
+  const { fmtUsd } = useFormat();
   let costLabel: string;
   if (value != null) {
     costLabel = fmtUsd(value);
   } else if (isPartial) {
-    costLabel = "não rodada ainda";
+    costLabel = t("phaseJourney.notRunYet");
   } else {
     costLabel = fmtUsd(null);
   }
@@ -34,10 +37,12 @@ function PhaseRow({
 }
 
 export function PhaseJourney({ cost }: { cost: CostRollup }) {
+  const { t } = useTranslation("drawer");
+  const { fmtUsd } = useFormat();
   if (cost.source === "empty") {
     return (
       <div className="phase-journey phase-journey-empty">
-        <span className="phase-journey-empty-label">sem dados de custo</span>
+        <span className="phase-journey-empty-label">{t("phaseJourney.empty")}</span>
       </div>
     );
   }
@@ -49,13 +54,13 @@ export function PhaseJourney({ cost }: { cost: CostRollup }) {
   return (
     <div className="phase-journey">
       {isPartial && (
-        <span className="phase-journey-badge phase-journey-partial">parcial</span>
+        <span className="phase-journey-badge phase-journey-partial">{t("phaseJourney.partial")}</span>
       )}
       {isUnreliable && (
-        <span className="phase-journey-badge phase-journey-unreliable">não confiável</span>
+        <span className="phase-journey-badge phase-journey-unreliable">{t("phaseJourney.unreliable")}</span>
       )}
       {isReportWithoutPhases && (
-        <span className="phase-journey-badge phase-journey-no-phases">dados de fase indisponíveis</span>
+        <span className="phase-journey-badge phase-journey-no-phases">{t("phaseJourney.noPhases")}</span>
       )}
       <ol className="phase-journey-list">
         {PHASES.map((phase) => (
@@ -68,7 +73,7 @@ export function PhaseJourney({ cost }: { cost: CostRollup }) {
         ))}
       </ol>
       <div className="phase-journey-total">
-        <span className="phase-journey-total-label">total</span>
+        <span className="phase-journey-total-label">{t("phaseJourney.total")}</span>
         <span
           className="phase-journey-total-value"
           data-testid="phase-journey-total"

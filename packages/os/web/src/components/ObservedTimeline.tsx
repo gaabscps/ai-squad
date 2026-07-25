@@ -1,68 +1,14 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ObservedMarker, ObservedEditFile, ObservedDecision } from "../../../src/store/types";
+import { useFormat } from "../useFormat";
 import { DiffView } from "./DiffView";
-
-const LABELS: Record<"pt" | "en", Record<string, string>> = {
-  pt: {
-    open: "Aberto",
-    close: "Fechado",
-    block: "Bloqueou",
-    edit: "Editou",
-    decision: "Decidiu",
-    verify: "Verificou",
-    run: "Executou",
-    waiting: "aguardando",
-    loose: "hora aproximada (ordem de registro)",
-    empty: "sem marcos registrados",
-  },
-  en: {
-    open: "Opened",
-    close: "Closed",
-    block: "Blocked",
-    edit: "Edited",
-    decision: "Decided",
-    verify: "Verified",
-    run: "Ran",
-    waiting: "waiting",
-    loose: "approximate time (recording order)",
-    empty: "no markers recorded",
-  },
-};
-
-// Vocabulário de PRODUTO: a timeline espelha a linguagem do ProductSummary
-// (Aberta / Decisão / Pergunta / Fechada), não os verbos de execução do dev.
-const LABELS_PRODUCT: Record<"pt" | "en", Record<string, string>> = {
-  pt: {
-    open: "Aberta",
-    close: "Fechada",
-    block: "Pergunta levantada",
-    decision: "Decisão",
-    why: "por quê?",
-    waiting: "aguardando",
-    loose: "hora aproximada (ordem de registro)",
-    empty: "sem marcos registrados",
-  },
-  en: {
-    open: "Opened",
-    close: "Closed",
-    block: "Question raised",
-    decision: "Decision",
-    why: "why?",
-    waiting: "waiting",
-    loose: "approximate time (recording order)",
-    empty: "no markers recorded",
-  },
-};
 
 // Na vista de produto, só os 4 marcos do MVP entram na timeline; run/edit/verify
 // são jargão de execução e ficam de fora (o "Entregável" é Fase 2).
 const PRODUCT_KINDS = new Set(["open", "decision", "block", "close"]);
 
-function pickLabels(locale: string | null, product = false): Record<string, string> {
-  const set = product ? LABELS_PRODUCT : LABELS;
-  return locale && locale.toLowerCase().startsWith("pt") ? set.pt : set.en;
-}
-
+// Notação idêntica nos dois idiomas ("15 min", "2h 3min"): não passa por tradução.
 function fmtDuration(ms: number): string {
   const min = Math.round(ms / 60000);
   if (min < 1) return "<1 min";
@@ -72,11 +18,11 @@ function fmtDuration(ms: number): string {
   return m ? `${h}h ${m}min` : `${h}h`;
 }
 
-function fmtClock(iso: string | null): string | null {
+function fmtClock(iso: string | null, locale: string): string | null {
   if (!iso) return null;
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return null;
-  return new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return new Date(t).toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 function EditFiles({ files }: { files: ObservedEditFile[] }) {
@@ -147,22 +93,27 @@ function ProductDecisionBody({
   );
 }
 
+/**
+ * Os rótulos dos marcos ("Editou", "Decidiu") são MOLDURA do sistema e seguem o
+ * idioma da interface. O conteúdo observado (what / why / rejected / result)
+ * continua exatamente como a sessão gravou, no output_locale dela.
+ */
 export function ObservedTimeline({
   markers,
-  outputLocale,
   onOpenRef,
   workType,
 }: {
   markers: ObservedMarker[];
-  outputLocale: string | null;
   onOpenRef?: (ref: string) => void;
   workType?: string | null;
 }) {
+  const { t } = useTranslation("drawer");
+  const { locale } = useFormat();
   const isProduct = workType === "product";
-  const L = pickLabels(outputLocale, isProduct);
+  const voice = isProduct ? "product" : "dev";
   // Vista de produto: só os 4 marcos do MVP; run/edit/verify ficam de fora.
   const shown = isProduct ? markers.filter((m) => PRODUCT_KINDS.has(m.kind)) : markers;
-  if (shown.length === 0) return <p className="drawer-empty">{L.empty}</p>;
+  if (shown.length === 0) return <p className="drawer-empty">{t("timeline.empty")}</p>;
   return (
     <ol className="obs-timeline" data-testid="obs-timeline">
       {shown.map((m, i) => (
@@ -170,26 +121,26 @@ export function ObservedTimeline({
           <span className="tl-dot" aria-hidden="true" />
           <div className="tl-body">
             <span className="tl-label">
-              {L[m.kind] ?? m.kind}
+              {t(`timeline.${voice}.${m.kind}` as never, { defaultValue: m.kind })}
               {m.kind === "block" && (
                 <span className="tl-dur">
                   {" "}
-                  {m.blockMs !== null ? fmtDuration(m.blockMs) : L.waiting}
+                  {m.blockMs !== null ? fmtDuration(m.blockMs) : t("timeline.waiting")}
                 </span>
               )}
               {!m.exact && (
-                <span className="tl-loose" title={L.loose}>
+                <span className="tl-loose" title={t("timeline.loose")}>
                   {" "}
                   ·
                 </span>
               )}
-              {fmtClock(m.at) && <span className="tl-time mono"> · {fmtClock(m.at)}</span>}
+              {fmtClock(m.at, locale) && <span className="tl-time mono"> · {fmtClock(m.at, locale)}</span>}
             </span>
             {m.decision &&
               (isProduct ? (
                 <ProductDecisionBody
                   decision={m.decision}
-                  whyLabel={L.why}
+                  whyLabel={t("timeline.product.why")}
                   onOpenRef={onOpenRef}
                 />
               ) : (

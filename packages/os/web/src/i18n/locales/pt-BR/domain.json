@@ -1,0 +1,76 @@
+{
+  "specStatus": {
+    "running": "rodando",
+    "running_feminine": "em execução",
+    "paused": "pausado",
+    "paused_feminine": "pausada",
+    "blocked": "bloqueado",
+    "blocked_feminine": "bloqueada",
+    "done": "concluído",
+    "done_feminine": "concluída",
+    "escalated": "escalado",
+    "escalated_feminine": "escalada",
+    "needs_attention": "precisa de você",
+    "abandoned": "abandonado",
+    "abandoned_feminine": "abandonada",
+    "unreadable": "ilegível"
+  },
+  "taskState": {
+    "pending": "pendente",
+    "running": "rodando",
+    "done": "concluída",
+    "blocked": "bloqueada"
+  },
+  "verdict": {
+    "approved": "Aprovado",
+    "approved_with_caveats": "Aprovado com ressalvas",
+    "needs_changes": "Precisa de mudanças",
+    "blocked": "Bloqueado",
+    "needs_human_review": "Requer revisão humana"
+  },
+  "confidence": {
+    "recorded": "registrado",
+    "inferred": "inferido",
+    "not_recorded": "não registrado"
+  },
+  "acClassification": {
+    "met": "atendido",
+    "met_other": "atendidos",
+    "partially_met": "parcialmente atendido",
+    "partially_met_other": "parcialmente atendidos",
+    "not_met": "não atendido",
+    "not_met_other": "não atendidos",
+    "not_validated": "não validado",
+    "not_validated_other": "não validados"
+  },
+  "deliveryAnswer": {
+    "what_was_done": "O que foi entregue",
+    "how_it_was_done": "Como foi feito",
+    "why_this_way": "Por que assim",
+    "deviations_from_plan": "Desvios do plano",
+    "acceptance_criteria": "Critérios de aceite",
+    "evidence": "Evidências",
+    "impacts": "Impactos",
+    "out_of_scope": "Fora de escopo",
+    "risks_and_pending": "Riscos e pendências",
+    "how_to_validate": "Como validar",
+    "final_verdict": "Veredicto final"
+  },
+  "attention": {
+    "input": "aguardando sua resposta",
+    "unreadable": "session.yml ilegível",
+    "blocked": "bloqueado",
+    "blocked_task": "{{task}} bloqueada",
+    "escalated": "decisão humana",
+    "paused": "pausado",
+    "unknown": "aguardando você"
+  },
+  "flag": {
+    "auditException": "exceção de auditoria"
+  },
+  "error": {
+    "OUTSIDE_HOME": "essa pasta está fora do seu home",
+    "NOT_A_DIR": "esse caminho não existe ou não é uma pasta",
+    "unknown": "não foi possível completar a ação"
+  }
+}

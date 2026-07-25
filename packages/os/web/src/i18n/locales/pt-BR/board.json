@@ -1,0 +1,91 @@
+{
+  "topbar": {
+    "connection": {
+      "up": "ao vivo",
+      "down": "reconectando…"
+    },
+    "search": {
+      "placeholder": "buscar spec, projeto…"
+    },
+    "folders": {
+      "cta": "Pastas"
+    },
+    "view": {
+      "aria": "visão",
+      "overview": "Overview",
+      "kanban": "Kanban",
+      "table": "Tabela",
+      "archived": "Arquivadas"
+    },
+    "locale": {
+      "aria": "idioma da interface"
+    }
+  },
+  "column": {
+    "attention": "Precisa de você",
+    "running": "Em andamento",
+    "deploy": "Aguardando deploy",
+    "done": "Pronto",
+    "planning": "Em planejamento",
+    "planned": "Planejado",
+    "empty": "nada aqui"
+  },
+  "filter": {
+    "all": "todos",
+    "show": "mostrar",
+    "hide": "ocultar",
+    "toggleAria": "{{action}} {{project}}",
+    "showHidden": "mostrar ocultos"
+  },
+  "card": {
+    "tag": {
+      "orphan": "sem feature",
+      "awaitingDeploy": "aguardando deploy",
+      "delivered": "entregue · {{source}}"
+    },
+    "deliverySource": {
+      "jira": "Jira",
+      "manual": "manual"
+    },
+    "sessions_one": "{{closed}}/{{count}} sessão",
+    "sessions_other": "{{closed}}/{{count}} sessões",
+    "tokens": "{{amount}} tokens",
+    "attentionCount_one": "{{count}} aguardando você",
+    "attentionCount_other": "{{count}} aguardando você",
+    "hint": {
+      "idle": "sessões fechadas — marcar entregue?"
+    },
+    "actions": {
+      "markAwaitingDeploy": "marcar aguardando deploy",
+      "markDone": "marcar como entregue",
+      "reopen": "reabrir",
+      "move": "mover",
+      "moveAria": "mover {{session}}"
+    },
+    "move": {
+      "aria": "nova feature de {{session}}",
+      "placeholder": "escolher…",
+      "none": "Sem feature"
+    }
+  },
+  "table": {
+    "col": {
+      "project": "projeto",
+      "id": "id",
+      "status": "status",
+      "mode": "modo",
+      "cost": "custo",
+      "activity": "atividade",
+      "feature": "feature",
+      "title": "título"
+    },
+    "mode": {
+      "observed": "observado"
+    },
+    "dormant": {
+      "label": "dormindo",
+      "title_one": "sem atividade há mais de {{count}} dia",
+      "title_other": "sem atividade há mais de {{count}} dias"
+    }
+  }
+}

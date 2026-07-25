@@ -35,7 +35,8 @@ describe("FeatureCard", () => {
     render(<FeatureCard item={base} onSelectSession={() => {}} />);
     expect(screen.getByText("Export de fatura")).toBeInTheDocument();
     expect(screen.getByText("PAY-1")).toBeInTheDocument();
-    expect(screen.getByText("0/1 sessões")).toBeInTheDocument();
+    // Singular porque o total é 1: o plural vem do Intl.PluralRules, não de um if.
+    expect(screen.getByText("0/1 sessão")).toBeInTheDocument();
   });
 
   it("sessões-membro NÃO aparecem antes de expandir o card", () => {

@@ -6,7 +6,7 @@ import {
   isDormant,
   DORMANT_AFTER_DAYS,
   bucketByColumn,
-  COLUMN_DEFS,
+  COLUMN_KEYS,
 } from "./kanbanObserved";
 import { flattenSpecs } from "./kanbanObserved";
 import { makeSpec, makeProject, makeObservedSpec, makeTask, makeObservedMeta } from "../test-utils";
@@ -43,59 +43,48 @@ describe("columnForSpec (observed)", () => {
 // ─── attentionReason ───────────────────────────────────────────────────────────
 
 describe("attentionReason (observed)", () => {
-  it("needs_attention → kind=input, label aguarda resposta", () => {
+  // A lib devolve só o IDENTIFICADOR do motivo; o rótulo é da UI
+  // (domain:attention.<kind>), testado via useDomainLabels/OverviewPage.
+  it("needs_attention → kind=input", () => {
     const r = attentionReason(makeSpec({ status: "needs_attention" }));
-    expect(r).not.toBeNull();
-    expect(r!.kind).toBe("input");
-    expect(r!.label).toMatch(/aguardando/i);
+    expect(r).toEqual({ kind: "input" });
   });
-  it("unreadable → kind=unreadable, label ilegível", () => {
+  it("unreadable → kind=unreadable", () => {
     const r = attentionReason(makeSpec({ status: "unreadable" }));
-    expect(r).not.toBeNull();
-    expect(r!.kind).toBe("unreadable");
-    expect(r!.label).toMatch(/ilegível/i);
+    expect(r).toEqual({ kind: "unreadable" });
   });
   it("running → null (sem motivo de atenção)", () => {
     expect(attentionReason(makeSpec({ status: "running" }))).toBeNull();
   });
 
-  it("needs_attention com attentionKind='input' → kind=input, label 'aguardando sua resposta'", () => {
+  it("needs_attention com attentionKind='input' → kind=input", () => {
     const spec = makeObservedSpec({
       status: "needs_attention",
       observed: makeObservedMeta({ attentionKind: "input" }),
     });
     const r = attentionReason(spec);
-    expect(r).not.toBeNull();
-    expect(r!.kind).toBe("input");
-    expect(r!.label).toBe("aguardando sua resposta");
+    expect(r).toEqual({ kind: "input" });
   });
 
-  it("needs_attention com attentionKind hipotético 'review' → kind=review, label genérico 'aguardando você'", () => {
+  it("needs_attention com attentionKind hipotético 'review' → passa o kind adiante", () => {
     const spec = makeObservedSpec({
       status: "needs_attention",
       observed: makeObservedMeta({ attentionKind: "review" }),
     });
     const r = attentionReason(spec);
-    expect(r).not.toBeNull();
-    expect(r!.kind).toBe("review");
-    expect(r!.label).toBe("aguardando você");
+    expect(r).toEqual({ kind: "review" });
   });
 
   it("needs_attention sem observed (spec SDD legada) → fallback kind=input", () => {
     const spec = makeSpec({ status: "needs_attention" });
-    const r = attentionReason(spec);
-    expect(r).not.toBeNull();
-    expect(r!.kind).toBe("input");
-    expect(r!.label).toBe("aguardando sua resposta");
+    expect(attentionReason(spec)).toEqual({ kind: "input" });
   });
 
-  it("blocked → kind=blocked, label usa o id da task bloqueada", () => {
+  it("blocked → kind=blocked com o id da task bloqueada", () => {
     const r = attentionReason(
       makeSpec({ status: "blocked", tasks: [makeTask({ id: "T-007", state: "blocked" })] }),
     );
-    expect(r).not.toBeNull();
-    expect(r!.kind).toBe("blocked");
-    expect(r!.label).toMatch(/T-007/);
+    expect(r).toEqual({ kind: "blocked", taskId: "T-007" });
   });
 });
 
@@ -186,25 +175,14 @@ describe("bucketByColumn (observed)", () => {
   });
 });
 
-// ─── COLUMN_DEFS ───────────────────────────────────────────────────────────────
+// ─── COLUMN_KEYS ───────────────────────────────────────────────────────────────
 
-describe("COLUMN_DEFS (observed)", () => {
+describe("COLUMN_KEYS (observed)", () => {
   it("tem 4 colunas na ordem certa", () => {
-    expect(COLUMN_DEFS.map((c) => c.key)).toEqual(["attention", "running", "deploy", "done"]);
+    expect(COLUMN_KEYS).toEqual(["attention", "running", "deploy", "done"]);
   });
-  it("labels em português", () => {
-    expect(COLUMN_DEFS[0].label).toBe("Precisa de você");
-    expect(COLUMN_DEFS[1].label).toBe("Em andamento");
-    expect(COLUMN_DEFS[2].label).toBe("Aguardando deploy");
-    expect(COLUMN_DEFS[3].label).toBe("Pronto");
-  });
-});
-
-describe("COLUMN_DEFS", () => {
-  it("tem 4 colunas na ordem attention, running, deploy, done", () => {
-    expect(COLUMN_DEFS.map((c) => c.key)).toEqual(["attention", "running", "deploy", "done"]);
-    expect(COLUMN_DEFS.find((c) => c.key === "deploy")!.label).toBe("Aguardando deploy");
-  });
+  // Os rótulos saíram da lib e viraram board:column.<key>: a paridade e o
+  // conteúdo deles são cobertos por i18n.test.ts e pelo teste do KanbanBoard.
 });
 
 describe("bucketByColumn", () => {

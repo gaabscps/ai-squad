@@ -1,0 +1,193 @@
+{
+  "story": {
+    "openedAgo": "aberto {{when}}",
+    "decisions_one": "{{count}} decisão",
+    "decisions_other": "{{count}} decisões",
+    "verifications_one": "{{count}} verificação",
+    "verifications_other": "{{count}} verificações",
+    "noCostYet": "sem custo ainda",
+    "noCostRecorded": "sem custo registrado",
+    "tasks_one": "{{count}} tarefa",
+    "tasks_other": "{{count}} tarefas",
+    "blocked_one": "{{count}} bloqueada",
+    "blocked_other": "{{count}} bloqueadas",
+    "lowConfidenceCost": "custo de baixa confiança",
+    "dominantPhase": "fase dominante: {{phase}}"
+  },
+  "task": {
+    "loops_one": "↻ {{count}} loop",
+    "loops_other": "↻ {{count}} loops",
+    "tokens": "{{amount}} tok",
+    "summary": {
+      "label": "✨ Resumo",
+      "generatedAt": "gerado {{time}}",
+      "regenerate": "↻ regerar",
+      "generate": "gerar resumo",
+      "hintReady": "clique para gerar uma explicação do que foi feito nesta task",
+      "hintEmpty": "sem dados para resumir",
+      "loading": "gerando…",
+      "stale": "desatualizado — regerar para refletir o progresso recente",
+      "cost": "custo desta geração · {{amount}}",
+      "costTitle": "custo real reportado pelo Claude CLI (inclui o overhead de contexto dos hooks locais)"
+    },
+    "details": {
+      "summary": "Detalhes técnicos",
+      "noDispatches": "sem dispatches registrados",
+      "whatWasDone": "O que foi feito ({{count}})",
+      "filesChanged": "Arquivos mudados ({{count}})",
+      "findings": "Findings de review ({{count}})",
+      "tests": "Testes ({{count}})",
+      "loopHistory": "Histórico de loops",
+      "loopNum": "loop {{n}}",
+      "dispatchTag": "{{role}} · loop {{loop}}"
+    }
+  },
+  "phaseJourney": {
+    "empty": "sem dados de custo",
+    "notRunYet": "não rodada ainda",
+    "partial": "parcial",
+    "unreliable": "não confiável",
+    "noPhases": "dados de fase indisponíveis",
+    "total": "total"
+  },
+  "timeline": {
+    "dev": {
+      "open": "Aberto",
+      "close": "Fechado",
+      "block": "Bloqueou",
+      "edit": "Editou",
+      "decision": "Decidiu",
+      "verify": "Verificou",
+      "run": "Executou"
+    },
+    "product": {
+      "open": "Aberta",
+      "close": "Fechada",
+      "block": "Pergunta levantada",
+      "decision": "Decisão",
+      "why": "por quê?"
+    },
+    "waiting": "aguardando",
+    "loose": "hora aproximada (ordem de registro)",
+    "empty": "sem marcos registrados"
+  },
+  "narrative": {
+    "generate": "gerar apresentação da sessão",
+    "generating": "gerando apresentação…",
+    "regenerate": "regerar",
+    "stale": "desatualizada",
+    "changes": "O que mudou",
+    "decisions": "Decisões",
+    "verifications": "Verificações",
+    "prReview": "Ao revisar a PR, espere",
+    "lookFirst": "— olhe primeiro",
+    "tradeoff": "· trade-off: {{value}}"
+  },
+  "product": {
+    "generate": "gerar resumo da sessão",
+    "generating": "gerando resumo…",
+    "regenerate": "regerar",
+    "stale": "desatualizado",
+    "sealed": "selado",
+    "decided": "O que ficou decidido",
+    "open": "Em aberto",
+    "next": "Próximo passo",
+    "deliverable": "Entregável",
+    "rejected": "· descartado: {{value}}",
+    "inferred": "Inferido da conversa — confira antes de usar."
+  },
+  "delivery": {
+    "empty": "sem parecer de entrega ainda",
+    "more": "ler parecer completo ({{count}} respostas)",
+    "acsSummary": "Critérios de aceite — {{parts}}",
+    "fullNarrative": "ver narrativa completa →"
+  },
+  "jira": {
+    "title": "Copiar pro Jira",
+    "summaryLabel": "Resumo (título do issue)",
+    "bodyLabel": "Descrição (cole no corpo do issue)",
+    "copySummary": "copiar resumo",
+    "copyBody": "copiar descrição",
+    "copied": "copiado ✓"
+  },
+  "export": {
+    "loading": "carregando…",
+    "notObserved": "sessão não observada",
+    "print": "imprimir / PDF",
+    "product": "PRODUTO",
+    "observed": "OBSERVADO",
+    "cost": "custo",
+    "opened": "aberto",
+    "closed": "fechado",
+    "duration": "duração"
+  },
+  "section": {
+    "timeline": "Linha do tempo",
+    "productSummary": "Resumo da sessão",
+    "narrative": "Apresentação da sessão",
+    "deliveryReport": "Parecer de entrega",
+    "phases": "Fases",
+    "costJourney": "Jornada de custo"
+  },
+  "attention": {
+    "label": "🧭 O que fazer aqui",
+    "regenerate": "↻ regerar",
+    "generate": "O que preciso fazer aqui?",
+    "hint": "clique para diagnosticar por que parou e o que fazer",
+    "loading": "gerando…",
+    "stale": "desatualizado — regerar para refletir o progresso recente",
+    "costTitle": "custo real reportado pelo Claude CLI",
+    "cost": "custo desta geração · {{amount}}",
+    "handoff": "Copiar prompt pro Claude Code",
+    "handoffCopied": "copiado ✓"
+  },
+  "specSummary": {
+    "label": "✨ Resumo da feature",
+    "generatedAt": "gerado {{time}}",
+    "regenerate": "↻ regerar",
+    "generate": "gerar resumo",
+    "noSpec": "sem spec.md disponível",
+    "hint": "clique para gerar uma explicação desta feature",
+    "loading": "gerando…",
+    "stale": "regerar — spec.md foi modificado"
+  },
+  "job": {
+    "queued": "na fila",
+    "generating": "gerando",
+    "streaming": "streamando",
+    "aria": "Diagnóstico em andamento",
+    "ready": "✓ pronto",
+    "readyAria": "Diagnóstico concluído",
+    "error": "! erro",
+    "errorAria": "Erro no diagnóstico"
+  },
+  "head": {
+    "aria": "detalhe {{spec}}",
+    "fullscreen": "tela cheia ↗",
+    "fullscreenTitle": "abrir em tela cheia (para exportar / Jira)",
+    "close": "fechar",
+    "observed": "OBSERVADO"
+  },
+  "facts": {
+    "tokens": "tokens",
+    "openedAt": "aberto em",
+    "closedAt": "fechado em",
+    "duration": "duração",
+    "preliminary": "preliminar",
+    "preliminaryTitle": "soma crua dos costs/*.json — cost-report.json ainda não publicado",
+    "uncapturedTitle": "sessão encerrada sem cost-report.json publicado — valor é a soma dos snapshots",
+    "drift": "⚠ estado inconsistente no session.yml"
+  },
+  "cost": {
+    "title": "Custo",
+    "partial": "$ parcial",
+    "input": "input",
+    "output": "output",
+    "cacheRead": "cache read",
+    "cacheCreation": "cache creation"
+  },
+  "tasks": {
+    "title": "Tarefas",
+    "empty": "nenhuma tarefa ainda"
+  }
+}

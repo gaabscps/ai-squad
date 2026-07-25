@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { Task, Dispatch, DispatchFinding } from "../../../src/store/types";
 import { taskTotalTokens } from "../lib/taskTokens";
-import { fmtTokens, fmtUsd } from "../format";
-import { STATE_LABEL } from "../lib/taskState";
+import { useFormat } from "../useFormat";
+import { useDomainLabels } from "../i18n/useDomainLabels";
 import { useTaskSummary } from "../state/useTaskSummary";
 import { useTypewriter } from "../state/useTypewriter";
 import { MarkdownText } from "../lib/markdown";
@@ -25,6 +26,8 @@ function FindingRow({ finding }: { finding: DispatchFinding }) {
 
 /** Bloco de resumo de ensino, gerado por IA sob demanda (nunca automático). */
 function SummaryBlock({ projectId, specId, task }: { projectId: string; specId: string; task: Task }) {
+  const { t } = useTranslation("drawer");
+  const { fmtUsd, locale } = useFormat();
   const [model, setModel] = useState<ModelAlias>("sonnet");
   const s = useTaskSummary(projectId, specId, task.id);
   const hasDispatches = task.dispatches.length > 0;
@@ -36,30 +39,30 @@ function SummaryBlock({ projectId, specId, task }: { projectId: string; specId: 
   return (
     <section className="task-summary" data-state={s.state}>
       <header className="task-summary-head">
-        <span className="task-summary-label">✨ Resumo</span>
+        <span className="task-summary-label">{t("task.summary.label")}</span>
         {s.state === "ready" && s.generatedAt && (
           <span className="task-summary-meta">
-            gerado {new Date(s.generatedAt).toLocaleTimeString()}
+            {t("task.summary.generatedAt", { time: new Date(s.generatedAt).toLocaleTimeString(locale) })}
             {label && <> · {label}</>}
           </span>
         )}
         {(s.state === "ready" || s.state === "stale") && (
-          <button type="button" className="task-summary-btn" onClick={() => s.regenerate(model)}>↻ regerar</button>
+          <button type="button" className="task-summary-btn" onClick={() => s.regenerate(model)}>{t("task.summary.regenerate")}</button>
         )}
         {(s.state === "empty" || s.state === "error") && (
           <>
             <ModelSelector storageKey="aios-model-task" defaultValue="sonnet" onChange={setModel} />
             <button type="button" className="task-summary-btn primary" onClick={() => s.generate(model)} disabled={!hasDispatches}>
-              gerar resumo
+              {t("task.summary.generate")}
             </button>
           </>
         )}
       </header>
       {s.state === "empty" && (
-        <p className="task-summary-hint">{hasDispatches ? "clique para gerar uma explicação do que foi feito nesta task" : "sem dados para resumir"}</p>
+        <p className="task-summary-hint">{t(hasDispatches ? "task.summary.hintReady" : "task.summary.hintEmpty")}</p>
       )}
-      {s.state === "loading" && <p className="task-summary-hint">gerando…</p>}
-      {s.state === "stale" && <p className="task-summary-warn">desatualizado — regerar para refletir o progresso recente</p>}
+      {s.state === "loading" && <p className="task-summary-hint">{t("task.summary.loading")}</p>}
+      {s.state === "stale" && <p className="task-summary-warn">{t("task.summary.stale")}</p>}
       {s.state === "error" && <p className="task-summary-warn">{s.error}</p>}
       {(s.state === "streaming" || s.state === "ready" || s.state === "stale") && s.text && (
         <div className="task-summary-text">
@@ -68,8 +71,8 @@ function SummaryBlock({ projectId, specId, task }: { projectId: string; specId: 
         </div>
       )}
       {s.costUsd != null && !typing && (s.state === "ready" || s.state === "stale") && (
-        <p className="task-summary-cost" title="custo real reportado pelo Claude CLI (inclui o overhead de contexto dos hooks locais)">
-          custo desta geração · {fmtUsd(s.costUsd)}
+        <p className="task-summary-cost" title={t("task.summary.costTitle")}>
+          {t("task.summary.cost", { amount: fmtUsd(s.costUsd) })}
         </p>
       )}
     </section>
@@ -78,8 +81,9 @@ function SummaryBlock({ projectId, specId, task }: { projectId: string; specId: 
 
 /** Detalhes de dispatches agrupados em `<details>`, recolhidos por padrão. */
 function TechDetails({ dispatches }: { dispatches: Dispatch[] }) {
+  const { t } = useTranslation("drawer");
   if (dispatches.length === 0) {
-    return <p className="task-empty-dispatches">sem dispatches registrados</p>;
+    return <p className="task-empty-dispatches">{t("task.details.noDispatches")}</p>;
   }
   const summaries = dispatches.filter((d) => d.summary != null).map((d) => ({ role: d.role, loop: d.loop, summary: d.summary as string }));
   const uniqueFiles = Array.from(new Set(dispatches.flatMap((d) => d.filesChanged)));
@@ -91,15 +95,15 @@ function TechDetails({ dispatches }: { dispatches: Dispatch[] }) {
 
   return (
     <details className="task-details">
-      <summary className="task-details-summary">Detalhes técnicos</summary>
+      <summary className="task-details-summary">{t("task.details.summary")}</summary>
       <div className="task-details-body">
         {summaries.length > 0 && (
           <section className="task-block">
-            <h5 className="task-block-label">O que foi feito ({summaries.length})</h5>
+            <h5 className="task-block-label">{t("task.details.whatWasDone", { count: summaries.length })}</h5>
             <ul className="task-summaries">
               {summaries.map((s, i) => (
                 <li key={i} className="task-summary-item">
-                  <span className="mono task-dispatch-tag">{s.role} · loop {s.loop}</span>
+                  <span className="mono task-dispatch-tag">{t("task.details.dispatchTag", { role: s.role, loop: s.loop })}</span>
                   <span>{s.summary}</span>
                 </li>
               ))}
@@ -108,19 +112,19 @@ function TechDetails({ dispatches }: { dispatches: Dispatch[] }) {
         )}
         {uniqueFiles.length > 0 && (
           <section className="task-block">
-            <h5 className="task-block-label">Arquivos mudados ({uniqueFiles.length})</h5>
+            <h5 className="task-block-label">{t("task.details.filesChanged", { count: uniqueFiles.length })}</h5>
             <ul className="task-files mono">{uniqueFiles.map((f) => <li key={f}>{f}</li>)}</ul>
           </section>
         )}
         {allFindings.length > 0 && (
           <section className="task-block">
-            <h5 className="task-block-label">Findings de review ({allFindings.length})</h5>
+            <h5 className="task-block-label">{t("task.details.findings", { count: allFindings.length })}</h5>
             <ul className="task-findings">{allFindings.map((f, i) => <FindingRow key={i} finding={f} />)}</ul>
           </section>
         )}
         {allTestEvidence.length > 0 && (
           <section className="task-block">
-            <h5 className="task-block-label">Testes ({allTestEvidence.length})</h5>
+            <h5 className="task-block-label">{t("task.details.tests", { count: allTestEvidence.length })}</h5>
             <ul className="task-tests mono">
               {allTestEvidence.map((te, i) => (
                 <li key={i} className={`test-item ${te.passed ? "test-pass" : te.passed === false ? "test-fail" : "test-unknown"}`}>
@@ -133,11 +137,11 @@ function TechDetails({ dispatches }: { dispatches: Dispatch[] }) {
           </section>
         )}
         <section className="task-block">
-          <h5 className="task-block-label">Histórico de loops</h5>
+          <h5 className="task-block-label">{t("task.details.loopHistory")}</h5>
           <div className="task-loops-history">
             {sortedLoops.map(([loop, ds]) => (
               <div key={loop} className="task-loop-group">
-                <span className="task-loop-num mono">loop {loop}</span>
+                <span className="task-loop-num mono">{t("task.details.loopNum", { n: loop })}</span>
                 <ul className="task-loop-dispatches">
                   {ds.map((d, i) => (
                     <li key={i} className={`task-loop-dispatch task-loop-${d.role}`}>
@@ -156,15 +160,21 @@ function TechDetails({ dispatches }: { dispatches: Dispatch[] }) {
 }
 
 export function TaskItem({ task, projectId, specId }: { task: Task; projectId: string; specId: string }) {
+  const { t } = useTranslation("drawer");
+  const { t: tCommon } = useTranslation("common");
+  const { fmtTokens } = useFormat();
+  const labels = useDomainLabels();
   const [expanded, setExpanded] = useState(false);
   const totalTokens = taskTotalTokens(task);
   return (
     <li className="task-item" data-state={task.state} data-expanded={expanded ? "true" : "false"}>
       <button type="button" className="task-item-header" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
         <span className="mono task-item-id">{task.id}</span>
-        <span className="task-item-state">{STATE_LABEL[task.state] ?? task.state}</span>
-        {task.loops > 1 && <span className="task-item-loops">↻ {task.loops} loops</span>}
-        <span className="task-item-tokens">{totalTokens != null ? `${fmtTokens(totalTokens)} tok` : "—"}</span>
+        <span className="task-item-state">{labels.taskState(task.state)}</span>
+        {task.loops > 1 && <span className="task-item-loops">{t("task.loops", { count: task.loops })}</span>}
+        <span className="task-item-tokens">
+          {totalTokens != null ? t("task.tokens", { amount: fmtTokens(totalTokens) }) : tCommon("value.none")}
+        </span>
         <span className="task-item-chevron" aria-hidden="true">{expanded ? "▾" : "▸"}</span>
       </button>
       {expanded && (

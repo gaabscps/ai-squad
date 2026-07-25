@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { browseDirs, addInclude, removeInclude } from "../state/foldersClient";
 import { useProjects } from "../state/projects";
 import type { DirEntry } from "../state/foldersClient";
@@ -24,6 +25,8 @@ function displayPath(path: string, homePath: string | null): string {
 
 export function FolderManager({ open, onClose }: FolderManagerProps) {
   const { include } = useProjects();
+
+  const { t } = useTranslation("folders");
 
   const [dirs, setDirs] = useState<DirEntry[]>([]);
   const [currentPath, setCurrentPath] = useState<string>("");
@@ -77,7 +80,7 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
     setAddFeedback(null);
     try {
       await addInclude(currentPath);
-      setAddFeedback("Repositório adicionado.");
+      setAddFeedback(t("add.feedback"));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -105,18 +108,18 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
 
   return (
     <div className="fm-overlay" onClick={onClose}>
-      <div className="fm-modal" role="dialog" aria-label="Gerenciar Repositórios" onClick={(e) => e.stopPropagation()}>
+      <div className="fm-modal" role="dialog" aria-label={t("title")} onClick={(e) => e.stopPropagation()}>
         <header className="fm-header">
-          <h2 className="fm-title">Gerenciar Repositórios</h2>
-          <button type="button" className="fm-close" aria-label="fechar" onClick={onClose}>
+          <h2 className="fm-title">{t("title")}</h2>
+          <button type="button" className="fm-close" aria-label={t("close")} onClick={onClose}>
             ✕
           </button>
         </header>
 
         <section className="fm-section">
-          <h3 className="fm-section-title">Repos adicionados</h3>
+          <h3 className="fm-section-title">{t("added.title")}</h3>
           {include.length === 0 ? (
-            <p className="fm-empty-repos">nenhum repo adicionado ainda</p>
+            <p className="fm-empty-repos">{t("added.empty")}</p>
           ) : (
             <ul className="fm-include-list">
               {include.map((path) => (
@@ -125,11 +128,11 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
                   <button
                     type="button"
                     className="fm-btn-remove"
-                    aria-label={`remover ${path}`}
+                    aria-label={t("added.removeAria", { path })}
                     disabled={removingPaths.has(path)}
                     onClick={() => handleRemove(path)}
                   >
-                    Remover
+                    {t("added.remove")}
                   </button>
                 </li>
               ))}
@@ -138,7 +141,7 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
         </section>
 
         <section className="fm-section fm-section-nav">
-          <h3 className="fm-section-title">Adicionar novo</h3>
+          <h3 className="fm-section-title">{t("add.title")}</h3>
 
           <div className="fm-breadcrumb">
             <span className="fm-path">{displayPath(currentPath, homePath)}</span>
@@ -148,11 +151,11 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
             <button
               type="button"
               className="fm-btn"
-              aria-label="subir"
+              aria-label={t("add.upAria")}
               disabled={isAtHome}
               onClick={handleUp}
             >
-              ↑ Subir
+              {t("add.up")}
             </button>
             <button
               type="button"
@@ -160,7 +163,7 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
               disabled={!currentHasSDD}
               onClick={handleAdd}
             >
-              Adicionar este repo
+              {t("add.cta")}
             </button>
           </div>
 
@@ -168,9 +171,9 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
           {addFeedback && <p className="fm-feedback">{addFeedback}</p>}
 
           <ul className="fm-dir-list">
-            {loading && <li className="fm-loading">carregando…</li>}
+            {loading && <li className="fm-loading">{t("browse.loading")}</li>}
             {!loading && dirs.length === 0 && !error && (
-              <li className="fm-empty">nenhuma subpasta aqui</li>
+              <li className="fm-empty">{t("browse.empty")}</li>
             )}
             {!loading &&
               dirs.map((entry) => (
@@ -182,7 +185,7 @@ export function FolderManager({ open, onClose }: FolderManagerProps) {
                   >
                     {entry.name}
                     {entry.hasAgentSession && (
-                      <span className="fm-sdd-badge">✓ tem SDD</span>
+                      <span className="fm-sdd-badge">{t("browse.hasSdd")}</span>
                     )}
                   </button>
                 </li>

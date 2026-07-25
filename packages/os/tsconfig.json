@@ -9,7 +9,7 @@
     "resolveJsonModule": true,
     "jsx": "react-jsx",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "outDir": "dist"
   },
   "include": ["src", "test", "web", "vitest.setup.ts"]

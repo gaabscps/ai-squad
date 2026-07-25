@@ -1,6 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { buildStory } from "./buildStory";
-import { makeSpec, makeTask, makeCost, makeObservedSpec } from "../test-utils";
+import { renderHook } from "@testing-library/react";
+import { useStory } from "./useStory";
+import type { Spec } from "../../src/store/types";
+import { makeSpec, makeTask, makeCost, makeObservedSpec } from "./test-utils";
+
+// A manchete virou hook (precisa do idioma ativo). O setup global trava o i18n
+// em pt-BR, então as asserções seguem em português, como antes.
+function buildStory(spec: Spec, now?: number): string {
+  return renderHook(() => useStory(spec, now)).result.current;
+}
 
 // AC-008: frase-resumo determinística com nº de tarefas, bloqueios, custo e fase dominante
 // AC-011: source "empty" / sem fases → "sem custo registrado" (omissão graciosa)
@@ -23,7 +31,7 @@ describe("buildStory – AC-008: source report (frase completa)", () => {
     });
     const result = buildStory(spec);
     expect(result).toContain("3 tarefas");
-    expect(result).toContain("$179.23");
+    expect(result).toContain("US$ 179,23");
     expect(result).toContain("orchestration");
   });
 
@@ -88,7 +96,7 @@ describe("buildStory – AC-012: source partial (rótulo parcial)", () => {
     });
     const result = buildStory(spec);
     expect(result).toContain("(parcial)");
-    expect(result).toContain("$45.00");
+    expect(result).toContain("US$ 45,00");
   });
 
   it("NÃO contém rótulo parcial quando source é report", () => {
@@ -165,7 +173,7 @@ describe("buildStory – AC-011: source empty / sem fases (omissão graciosa)", 
       cost: makeCost({ source: "report", totalCostUsd: 10.0, byPhase: null }),
     });
     const result = buildStory(spec);
-    expect(result).toContain("$10.00");
+    expect(result).toContain("US$ 10,00");
     expect(result).not.toContain("null");
     expect(result).not.toContain("undefined");
   });
@@ -296,7 +304,7 @@ describe("buildStory — manchete narrada (modo observado com contagens)", () =>
       },
       cost: { ...emptyCost, source: "partial", totalCostUsd: 5.11, totalTokens: 2_700_000 },
     });
-    expect(buildStory(spec, NOW)).toBe("rodando · aberto há 2 h · 2 decisões · 1 verificação · US$ 5.11");
+    expect(buildStory(spec, NOW)).toBe("rodando · aberto há 2 h · 2 decisões · 1 verificação · US$ 5,11");
   });
 
   it("observado fechado: sem 'aberto há', com contagens", () => {
@@ -306,7 +314,7 @@ describe("buildStory — manchete narrada (modo observado com contagens)", () =>
         decisions: [{ what: "A", why: null, rejected: null, ref: null }], evidence: [] },
       cost: { ...emptyCost, source: "cost_report", totalCostUsd: 110.75, totalTokens: 83_500_000 },
     });
-    expect(buildStory(spec, NOW)).toBe("concluído · 1 decisão · US$ 110.75");
+    expect(buildStory(spec, NOW)).toBe("concluído · 1 decisão · US$ 110,75");
   });
 
   it("observado sem decisões: omite contagens (não mostra '0 decisões')", () => {
@@ -321,7 +329,7 @@ describe("buildStory — manchete narrada (modo observado com contagens)", () =>
       observed: obsBase,
       cost: { ...emptyCost, source: "cost_report", totalCostUsd: 0.42, totalTokens: 300_000 },
     });
-    expect(buildStory(spec, NOW)).toBe("abandonado · US$ 0.42");
+    expect(buildStory(spec, NOW)).toBe("abandonado · US$ 0,42");
   });
 
   it("observado terminal com custo parcial: marca 'custo não capturado'", () => {

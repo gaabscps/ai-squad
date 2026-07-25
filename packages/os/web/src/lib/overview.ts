@@ -7,17 +7,17 @@ import type { Project, Spec, FeatureStatus } from "../../../src/store/types";
 import { flattenSpecs } from "./kanban";
 import { attentionReason } from "./kanbanObserved";
 import { flattenFeatures } from "./kanbanFeatures";
-import { fmtUsd } from "../format";
 
 export type WindowKey = "today" | "7d" | "30d";
-export interface OverviewWindow { key: WindowKey; ms: number; label: string; }
+// Sem label: o rótulo da janela vive em overview:window.<key>.
+export interface OverviewWindow { key: WindowKey; ms: number; }
 export const WINDOWS: Record<WindowKey, OverviewWindow> = {
-  today: { key: "today", ms: 24 * 3600_000, label: "Hoje" },
-  "7d":   { key: "7d",    ms: 7 * 24 * 3600_000, label: "7 dias" },
-  "30d":  { key: "30d",   ms: 30 * 24 * 3600_000, label: "30 dias" },
+  today: { key: "today", ms: 24 * 3600_000 },
+  "7d":   { key: "7d",    ms: 7 * 24 * 3600_000 },
+  "30d":  { key: "30d",   ms: 30 * 24 * 3600_000 },
 };
 
-export interface AttentionItem { projectId: string; projectName: string; sessionId: string; what: string; whyLabel: string; since: string | null; }
+export interface AttentionItem { projectId: string; projectName: string; sessionId: string; what: string; why: { kind: string; taskId?: string }; since: string | null; }
 export interface DeliveryItem { projectId: string; featureId: string; name: string; projectName: string; status: FeatureStatus; sessionsClosed: number; sessionsTotal: number; costUsd: number | null; costIncomplete: boolean; lastActivityAt: string | null; }
 export interface SpendByProject { projectName: string; costUsd: number; }
 export interface FeatureRow { projectId: string; featureId: string; name: string; projectName: string; key: string | null; orphan: boolean; status: FeatureStatus; doneSource: "jira" | "manual" | null; sessionsClosed: number; sessionsTotal: number; costUsd: number | null; costIncomplete: boolean; lastActivityAt: string | null; }
@@ -29,8 +29,22 @@ export interface OverviewData {
   delivery: { featuresDelivered: number; sessionsClosed: number; featuresTouched: number; items: DeliveryItem[] };
   efficiency: { avgCostPerSession: number | null; sessionsWithCost: number; trendPct: number | null; p50: number | null; p95: number | null; spark: SparkPoint[] };
   spend: { totalUsd: number | null; incomplete: boolean; byProject: SpendByProject[]; activeProjects: number };
-  dailyLine: string;
+  daily: DailyFacts;
   featureRows: FeatureRow[];
+}
+
+/**
+ * Os fatos da janela para a faixa "pra daily". A frase NÃO é montada aqui: esta
+ * lib é pura e não conhece idioma, então devolve contagens e nomes e quem
+ * renderiza compõe o texto com t() e plural (overview:daily.*).
+ */
+export interface DailyFacts {
+  deliveredCount: number;
+  deliveredNames: string[];   // as 2 primeiras, para a frase
+  closedCount: number;
+  closedProjects: string[];   // os 2 primeiros, para a frase
+  spendUsd: number | null;
+  attentionCount: number;
 }
 
 const ATTENTION_STATUSES = new Set<string>(["needs_attention", "unreadable", "blocked", "escalated", "paused"]);
@@ -71,7 +85,7 @@ export function computeOverview(projects: readonly Project[], window: OverviewWi
     .filter((sp) => ATTENTION_STATUSES.has(sp.spec.status))
     .map((sp) => ({
       projectId: sp.projectId, projectName: sp.projectName, sessionId: sp.spec.id,
-      what: sp.spec.title, whyLabel: attentionReason(sp.spec)?.label ?? "aguardando você",
+      what: sp.spec.title, why: attentionReason(sp.spec) ?? { kind: "unknown" },
       since: sp.spec.lastActivityAt,
     }));
 
@@ -147,25 +161,16 @@ export function computeOverview(projects: readonly Project[], window: OverviewWi
       costIncomplete: r.costIncomplete, lastActivityAt: r.lastActivityAt,
     }));
 
-  // dailyLine — template determinístico (sem LLM): cada trecho some quando a contagem é 0;
-  // sem nada pra contar e sem atenção pendente → frase honesta de "nada aconteceu".
+  // Fatos da daily: só contagens e nomes, sem frase montada (a frase é da UI).
   const projectsClosed = [...new Set(closedInWin.map((sp) => sp.projectName))];
-  const parts: string[] = [];
-  if (deliveredRows.length) {
-    const names = deliveredRows.slice(0, 2).map((r) => r.name).join(", ");
-    parts.push(`entregou ${deliveredRows.length} feature${deliveredRows.length > 1 ? "s" : ""} (${names})`);
-  }
-  if (closedInWin.length) parts.push(`fechou ${closedInWin.length} ${closedInWin.length > 1 ? "sessões" : "sessão"}${projectsClosed.length ? " em " + projectsClosed.slice(0, 2).join(", ") : ""}`);
-  if (spendTotal !== null) parts.push(`gastou ${fmtUsd(spendTotal)}`);
-  let dailyLine: string;
-  const attnCount = attnItems.length;
-  if (parts.length === 0 && attnCount === 0) {
-    dailyLine = "Nada fechou nem travou nesta janela.";
-  } else {
-    const head = parts.length ? `Na janela: ${parts.join(", ")}.` : "";
-    const tail = attnCount ? `Agora ${attnCount} ${attnCount > 1 ? "sessões esperam" : "sessão espera"} você.` : "";
-    dailyLine = [head, tail].filter(Boolean).join(" ");
-  }
+  const daily: DailyFacts = {
+    deliveredCount: deliveredRows.length,
+    deliveredNames: deliveredRows.slice(0, 2).map((r) => r.name),
+    closedCount: closedInWin.length,
+    closedProjects: projectsClosed.slice(0, 2),
+    spendUsd: spendTotal,
+    attentionCount: attnItems.length,
+  };
 
   return {
     window: window.key,
@@ -178,7 +183,7 @@ export function computeOverview(projects: readonly Project[], window: OverviewWi
     },
     efficiency,
     spend: { totalUsd: spendTotal, incomplete: spendIncomplete, byProject, activeProjects: byProjectMap.size },
-    dailyLine,
+    daily,
     featureRows,
   };
 }

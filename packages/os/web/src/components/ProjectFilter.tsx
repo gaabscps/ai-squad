@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Project } from "../../../src/store/types";
 
 /**
@@ -21,30 +22,34 @@ export function ProjectFilter({
   onShowHidden: (v: boolean) => void;
   onHide: (id: string, hidden: boolean) => void;
 }) {
+  const { t } = useTranslation("board");
   const visible = projects.filter((p) => showHidden || !p.hidden);
   return (
     <div className="pfilter">
       <button className={filter === null ? "chip on" : "chip"} onClick={() => onFilter(null)}>
-        todos
+        {t("filter.all")}
       </button>
-      {visible.map((p) => (
-        <span key={p.id} className="chip-wrap" data-hidden={p.hidden || undefined}>
-          <button className={filter === p.id ? "chip on" : "chip"} onClick={() => onFilter(p.id)}>
-            {p.name}
-          </button>
-          <button
-            className="chip-hide"
-            aria-label={`${p.hidden ? "mostrar" : "ocultar"} ${p.name}`}
-            title={p.hidden ? "mostrar" : "ocultar"}
-            onClick={() => onHide(p.id, !p.hidden)}
-          >
-            {p.hidden ? "👁" : "✕"}
-          </button>
-        </span>
-      ))}
+      {visible.map((p) => {
+        const action = p.hidden ? t("filter.show") : t("filter.hide");
+        return (
+          <span key={p.id} className="chip-wrap" data-hidden={p.hidden || undefined}>
+            <button className={filter === p.id ? "chip on" : "chip"} onClick={() => onFilter(p.id)}>
+              {p.name}
+            </button>
+            <button
+              className="chip-hide"
+              aria-label={t("filter.toggleAria", { action, project: p.name })}
+              title={action}
+              onClick={() => onHide(p.id, !p.hidden)}
+            >
+              {p.hidden ? "👁" : "✕"}
+            </button>
+          </span>
+        );
+      })}
       <label className="show-hidden">
         <input type="checkbox" checked={showHidden} onChange={(e) => onShowHidden(e.target.checked)} />
-        mostrar ocultos
+        {t("filter.showHidden")}
       </label>
     </div>
   );

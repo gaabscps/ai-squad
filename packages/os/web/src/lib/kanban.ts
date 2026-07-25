@@ -8,13 +8,8 @@ import type { Spec, Project } from "../../../src/store/types";
  */
 export type ColumnKey = "attention" | "planning" | "planned" | "running" | "done";
 
-export const COLUMN_DEFS: { key: ColumnKey; label: string }[] = [
-  { key: "attention", label: "Precisa de você" },
-  { key: "planning", label: "Em planejamento" },
-  { key: "planned", label: "Planejado" },
-  { key: "running", label: "Em andamento" },
-  { key: "done", label: "Pronto" },
-];
+/** Só a chave: o rótulo vive na camada de apresentação (board:column.<key>). */
+export const COLUMN_KEYS: ColumnKey[] = ["attention", "planning", "planned", "running", "done"];
 
 /**
  * Mapeia a spec pra coluna numa cascata (primeira condição que casa vence).

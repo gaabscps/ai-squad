@@ -10,7 +10,8 @@ describe("computeOverview — janela + atenção + entrega + gasto", () => {
     const d = computeOverview([project("p", [old])], WINDOWS["7d"], NOW);
     expect(d.attention.count).toBe(1);
     expect(d.attention.items[0].sessionId).toBe("OBS-OLD");
-    expect(d.attention.items[0].whyLabel).toBe("aguardando sua resposta");
+    // O motivo vem como identificador; o rótulo é traduzido na UI.
+    expect(d.attention.items[0].why).toEqual({ kind: "input" });
   });
 
   it("entrega conta só sessões fechadas DENTRO da janela", () => {

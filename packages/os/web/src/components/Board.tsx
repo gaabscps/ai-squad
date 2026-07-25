@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useProjects } from "../state/projects";
 import { flattenSpecs, matchesQuery, isArchived, isDormant, type SpecWithProject } from "../lib/kanbanObserved";
 import { flattenFeatures, featureMatchesQuery, type FeatureWithProject } from "../lib/kanbanFeatures";
@@ -36,6 +37,7 @@ export function Board({
   onOpenFolderManager?: () => void;
 }) {
   const { projects, connected, archiveAfterDays } = useProjects();
+  const { t } = useTranslation("overview");
   const [view, setView] = useState<ViewMode>("overview");
   const [timeWindow, setTimeWindow] = useState<WindowKey>("7d");
   const [filter, setFilter] = useState<string | null>(null);
@@ -178,7 +180,7 @@ export function Board({
             knownFeaturesByProject={knownFeaturesByProject}
           />
         ) : view === "archived" && shown.length === 0 ? (
-          <p className="empty-archived">Nenhuma feature arquivada ou dormente.</p>
+          <p className="empty-archived">{t("empty.archived")}</p>
         ) : (
           <SpecTable items={shown} onSelect={handleSelect} featureNameBySession={featureNameBySession} />
         )}

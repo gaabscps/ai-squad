@@ -1,0 +1,22 @@
+{
+  "title": "Gerenciar Repositórios",
+  "close": "fechar",
+  "added": {
+    "title": "Repos adicionados",
+    "empty": "nenhum repo adicionado ainda",
+    "remove": "Remover",
+    "removeAria": "remover {{path}}"
+  },
+  "add": {
+    "title": "Adicionar novo",
+    "up": "↑ Subir",
+    "upAria": "subir",
+    "cta": "Adicionar este repo",
+    "feedback": "Repositório adicionado."
+  },
+  "browse": {
+    "loading": "carregando…",
+    "empty": "nenhuma subpasta aqui",
+    "hasSdd": "✓ tem SDD"
+  }
+}

@@ -33,9 +33,9 @@ describe("PhaseJourney", () => {
       });
       render(<PhaseJourney cost={cost} />);
 
-      expect(screen.getByText("US$ 7.92")).toBeInTheDocument();
-      expect(screen.getByText("US$ 142.06")).toBeInTheDocument();
-      expect(screen.getByText("US$ 29.25")).toBeInTheDocument();
+      expect(screen.getByText("US$ 7,92")).toBeInTheDocument();
+      expect(screen.getByText("US$ 142,06")).toBeInTheDocument();
+      expect(screen.getByText("US$ 29,25")).toBeInTheDocument();
     });
 
     it("exibe total quando source é report", () => {
@@ -50,7 +50,7 @@ describe("PhaseJourney", () => {
       });
       render(<PhaseJourney cost={cost} />);
 
-      expect(screen.getByText("US$ 179.23")).toBeInTheDocument();
+      expect(screen.getByText("US$ 179,23")).toBeInTheDocument();
     });
 
     it("exibe fases em ordem: planning → orchestration → implementation", () => {
@@ -108,7 +108,7 @@ describe("PhaseJourney", () => {
       });
       render(<PhaseJourney cost={cost} />);
 
-      expect(screen.getByText("US$ 29.25")).toBeInTheDocument();
+      expect(screen.getByText("US$ 29,25")).toBeInTheDocument();
     });
 
     it("marca todas as fases como 'não rodada ainda' quando byPhase é null e parcial", () => {

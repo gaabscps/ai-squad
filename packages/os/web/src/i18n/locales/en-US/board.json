@@ -1,0 +1,91 @@
+{
+  "topbar": {
+    "connection": {
+      "up": "live",
+      "down": "reconnecting…"
+    },
+    "search": {
+      "placeholder": "search spec, project…"
+    },
+    "folders": {
+      "cta": "Folders"
+    },
+    "view": {
+      "aria": "view",
+      "overview": "Overview",
+      "kanban": "Kanban",
+      "table": "Table",
+      "archived": "Archived"
+    },
+    "locale": {
+      "aria": "interface language"
+    }
+  },
+  "column": {
+    "attention": "Needs you",
+    "running": "In progress",
+    "deploy": "Awaiting deploy",
+    "done": "Done",
+    "planning": "Planning",
+    "planned": "Planned",
+    "empty": "nothing here"
+  },
+  "filter": {
+    "all": "all",
+    "show": "show",
+    "hide": "hide",
+    "toggleAria": "{{action}} {{project}}",
+    "showHidden": "show hidden"
+  },
+  "card": {
+    "tag": {
+      "orphan": "no feature",
+      "awaitingDeploy": "awaiting deploy",
+      "delivered": "delivered · {{source}}"
+    },
+    "deliverySource": {
+      "jira": "Jira",
+      "manual": "manual"
+    },
+    "sessions_one": "{{closed}}/{{count}} session",
+    "sessions_other": "{{closed}}/{{count}} sessions",
+    "tokens": "{{amount}} tokens",
+    "attentionCount_one": "{{count}} waiting on you",
+    "attentionCount_other": "{{count}} waiting on you",
+    "hint": {
+      "idle": "sessions closed — mark as delivered?"
+    },
+    "actions": {
+      "markAwaitingDeploy": "mark awaiting deploy",
+      "markDone": "mark as delivered",
+      "reopen": "reopen",
+      "move": "move",
+      "moveAria": "move {{session}}"
+    },
+    "move": {
+      "aria": "new feature for {{session}}",
+      "placeholder": "choose…",
+      "none": "No feature"
+    }
+  },
+  "table": {
+    "col": {
+      "project": "project",
+      "id": "id",
+      "status": "status",
+      "mode": "mode",
+      "cost": "cost",
+      "activity": "activity",
+      "feature": "feature",
+      "title": "title"
+    },
+    "mode": {
+      "observed": "observed"
+    },
+    "dormant": {
+      "label": "dormant",
+      "title_one": "no activity for over {{count}} day",
+      "title_other": "no activity for over {{count}} days"
+    }
+  }
+}

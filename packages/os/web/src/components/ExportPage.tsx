@@ -1,5 +1,6 @@
 // web/src/components/ExportPage.tsx
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useProjects } from "../state/projects";
 import { flattenSpecs } from "../lib/kanban";
 import type { SpecWithProject } from "../lib/kanbanObserved";
@@ -36,12 +37,13 @@ export function ExportPage({
   // Hooks chamados sempre (regras dos hooks); o modo inativo fica vazio sem custo.
   const prod = useProductSummary(projectId, specId, productClientArg);
   const narr = useObservedNarrative(projectId, specId, narrativeClientArg);
+  const { t } = useTranslation("drawer");
 
-  if (!item) return <div className="export-loading" data-testid="export-loading">carregando…</div>;
+  if (!item) return <div className="export-loading" data-testid="export-loading">{t("export.loading")}</div>;
 
   const { spec, projectName } = item;
   const obs = spec.observed;
-  if (!obs) return <div className="export-error" data-testid="export-error">sessão não observada</div>;
+  if (!obs) return <div className="export-error" data-testid="export-error">{t("export.notObserved")}</div>;
 
   const isProduct = obs.workType === "product";
   const labels = [
@@ -62,33 +64,33 @@ export function ExportPage({
       <header className="export-head">
         <span className="export-id">{spec.id}</span>
         <h1 className="export-title">{spec.title}</h1>
-        <span className="export-proj">{projectName} · {isProduct ? "PRODUTO" : "OBSERVADO"}</span>
+        <span className="export-proj">{projectName} · {t(isProduct ? "export.product" : "export.observed")}</span>
         <button type="button" className="export-print" onClick={() => window.print()}>
-          imprimir / salvar PDF
+          {t("export.print")}
         </button>
       </header>
 
       <dl className="export-facts">
         <div>
-          <dt>custo</dt>
+          <dt>{t("export.cost")}</dt>
           <dd>{spec.cost.totalCostUsd !== null ? fmtUsd(spec.cost.totalCostUsd) : `${fmtTokens(spec.cost.totalTokens)} tokens`}</dd>
         </div>
-        <div><dt>aberto</dt><dd>{fmtDate(obs.createdAt)}</dd></div>
-        {obs.closedAt && <div><dt>fechado</dt><dd>{fmtDate(obs.closedAt)}</dd></div>}
-        {duration && <div><dt>duração</dt><dd>{duration}</dd></div>}
+        <div><dt>{t("export.opened")}</dt><dd>{fmtDate(obs.createdAt)}</dd></div>
+        {obs.closedAt && <div><dt>{t("export.closed")}</dt><dd>{fmtDate(obs.closedAt)}</dd></div>}
+        {duration && <div><dt>{t("export.duration")}</dt><dd>{duration}</dd></div>}
       </dl>
 
-      <h4 className="drawer-section">Linha do tempo</h4>
-      <ObservedTimeline markers={obs.markers} outputLocale={obs.outputLocale} workType={obs.workType} />
+      <h4 className="drawer-section">{t("section.timeline")}</h4>
+      <ObservedTimeline markers={obs.markers} workType={obs.workType} />
 
       {isProduct ? (
         <>
-          <h4 className="drawer-section">Resumo da sessão</h4>
+          <h4 className="drawer-section">{t("section.productSummary")}</h4>
           <ProductSummary projectId={projectId} specId={specId} client={productClientArg} />
         </>
       ) : (
         <>
-          <h4 className="drawer-section">Apresentação da sessão</h4>
+          <h4 className="drawer-section">{t("section.narrative")}</h4>
           <SessionNarrative projectId={projectId} specId={specId} observed={obs} client={narrativeClientArg} />
         </>
       )}

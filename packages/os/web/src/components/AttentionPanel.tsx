@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAttentionDiagnosis } from "../state/useAttentionDiagnosis";
 import { useTypewriter } from "../state/useTypewriter";
 import { MarkdownText } from "../lib/markdown";
-import { fmtUsd } from "../format";
+import { useFormat } from "../useFormat";
 import type { AttentionClient } from "../state/attentionClient";
 
 /**
@@ -12,6 +13,8 @@ import type { AttentionClient } from "../state/attentionClient";
  * "Linha do tempo" e "Tarefas" do drawer, logo abaixo. `client` injetável p/ teste.
  */
 export function AttentionPanel({ projectId, specId, client }: { projectId: string; specId: string; client?: AttentionClient }) {
+  const { t } = useTranslation("drawer");
+  const { fmtUsd } = useFormat();
   const d = useAttentionDiagnosis(projectId, specId, client);
   const [copied, setCopied] = useState(false);
   const animate = d.streamed && (d.state === "streaming" || d.state === "ready");
@@ -34,20 +37,20 @@ export function AttentionPanel({ projectId, specId, client }: { projectId: strin
   return (
     <section className="attention-panel" data-state={d.state}>
       <header className="attention-head">
-        <span className="attention-label">🧭 O que fazer aqui</span>
+        <span className="attention-label">{t("attention.label")}</span>
         {(d.state === "ready" || d.state === "stale") && (
-          <button type="button" className="attention-btn" onClick={d.regenerate}>↻ regerar</button>
+          <button type="button" className="attention-btn" onClick={d.regenerate}>{t("attention.regenerate")}</button>
         )}
         {(d.state === "empty" || d.state === "error") && (
           <button type="button" className="attention-btn primary" onClick={d.generate}>
-            O que preciso fazer aqui?
+            {t("attention.generate")}
           </button>
         )}
       </header>
 
-      {d.state === "empty" && <p className="attention-hint">clique para diagnosticar por que parou e o que fazer</p>}
-      {d.state === "loading" && <p className="attention-hint">gerando…</p>}
-      {d.state === "stale" && <p className="attention-warn">desatualizado — regerar para refletir o progresso recente</p>}
+      {d.state === "empty" && <p className="attention-hint">{t("attention.hint")}</p>}
+      {d.state === "loading" && <p className="attention-hint">{t("attention.loading")}</p>}
+      {d.state === "stale" && <p className="attention-warn">{t("attention.stale")}</p>}
       {d.state === "error" && <p className="attention-warn">{d.error}</p>}
 
       {(d.state === "streaming" || d.state === "ready" || d.state === "stale") && d.text && (
@@ -58,13 +61,13 @@ export function AttentionPanel({ projectId, specId, client }: { projectId: strin
       )}
 
       {d.costUsd != null && !typing && (d.state === "ready" || d.state === "stale") && (
-        <p className="attention-cost" title="custo real reportado pelo Claude CLI">
-          custo desta geração · {fmtUsd(d.costUsd)}
+        <p className="attention-cost" title={t("attention.costTitle")}>
+          {t("attention.cost", { amount: fmtUsd(d.costUsd) })}
         </p>
       )}
 
       <button type="button" className="attention-handoff-btn" onClick={copyHandoff} disabled={!d.handoff}>
-        {copied ? "copiado ✓" : "Copiar prompt pro Claude Code"}
+        {t(copied ? "attention.handoffCopied" : "attention.handoff")}
       </button>
     </section>
   );

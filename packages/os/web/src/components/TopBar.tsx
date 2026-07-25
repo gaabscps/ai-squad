@@ -1,6 +1,9 @@
+import { useTranslation } from "react-i18next";
+import { LocaleSwitcher } from "./LocaleSwitcher";
+
 /**
  * Barra superior: marca + pílula de conexão + busca + toggle Overview|Kanban|Tabela|Arquivadas
- * + botão Pastas. Sem estado próprio; recebe tudo via props/callbacks.
+ * + botão Pastas + seletor de idioma. Sem estado próprio; recebe tudo via props/callbacks.
  */
 export type ViewMode = "overview" | "kanban" | "table" | "archived";
 
@@ -19,6 +22,8 @@ export function TopBar({
   onView: (v: ViewMode) => void;
   onOpenFolderManager?: () => void;
 }) {
+  const { t } = useTranslation("board");
+
   return (
     <header className="topbar">
       <div className="brand">
@@ -26,12 +31,12 @@ export function TopBar({
         ai-squad-os
       </div>
       <span className={`conn conn-${connected ? "up" : "down"}`}>
-        {connected ? "ao vivo" : "reconectando…"}
+        {connected ? t("topbar.connection.up") : t("topbar.connection.down")}
       </span>
       <input
         className="search"
         type="search"
-        placeholder="buscar spec, projeto…"
+        placeholder={t("topbar.search.placeholder")}
         value={query}
         onChange={(e) => onQuery(e.target.value)}
       />
@@ -40,38 +45,39 @@ export function TopBar({
         className="topbar-folders-btn"
         onClick={() => onOpenFolderManager?.()}
       >
-        Pastas
+        {t("topbar.folders.cta")}
       </button>
-      <div className="seg" role="group" aria-label="visão">
+      <div className="seg" role="group" aria-label={t("topbar.view.aria")}>
         <button
           type="button"
           className={view === "overview" ? "on" : ""}
           onClick={() => onView("overview")}
         >
-          Overview
+          {t("topbar.view.overview")}
         </button>
         <button
           type="button"
           className={view === "kanban" ? "on" : ""}
           onClick={() => onView("kanban")}
         >
-          Kanban
+          {t("topbar.view.kanban")}
         </button>
         <button
           type="button"
           className={view === "table" ? "on" : ""}
           onClick={() => onView("table")}
         >
-          Tabela
+          {t("topbar.view.table")}
         </button>
         <button
           type="button"
           className={view === "archived" ? "on" : ""}
           onClick={() => onView("archived")}
         >
-          Arquivadas
+          {t("topbar.view.archived")}
         </button>
       </div>
+      <LocaleSwitcher />
     </header>
   );
 }
