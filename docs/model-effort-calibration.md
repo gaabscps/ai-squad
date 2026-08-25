@@ -157,7 +157,8 @@ T4 → complexity=large/alto
 | Modelo | Effort default da plataforma | Nota |
 |---|---|---|
 | claude-fable-5 | `xhigh` | Modelo mais capaz da Anthropic; preço acima do tier Opus. Framework não roteia nenhum Role pra ele por default — só sob pedido explícito do usuário. |
-| claude-opus-4-8 | `xhigh` | Modelo Opus mais recente; mesma superfície de `effort` do 4.7. |
+| claude-opus-5 | `high` | Opus mais recente, mesmo preço do 4.8. Suporta os cinco níveis de effort. `low`/`medium` rendem bem acima do esperado — vale medir antes de fixar `xhigh`. Thinking vem ligado por default e desligá-lo só é aceito até `high`. |
+| claude-opus-4-8 | `xhigh` | Opus da geração anterior; mesma superfície de `effort` do 4.7. |
 | claude-opus-4-7 | `xhigh` | |
 | claude-opus-4-6 | `high` | Não suporta `xhigh`. |
 | claude-sonnet-5 | `high` | Único Sonnet que suporta `xhigh` — use nas tasks de coding/agentic mais difíceis. |
@@ -171,7 +172,7 @@ T4 → complexity=large/alto
 | `low` | Fast, minimal reasoning | Latency-sensitive, trivial. **Não usar em dev** — documentado como anti-pattern. |
 | `medium` | Balances cost and quality | Reviewers procedurais (code-reviewer), QA, audit-agent. |
 | `high` | More internal reasoning | Dev T3/T4, logic-reviewer, qualquer task com julgamento. |
-| `xhigh` | Deep reasoning | blocker-specialist, spec-writer, designer. **Fable 5, Opus 4.7+ e Sonnet 5** (não Sonnet 4.6, Opus 4.6, Haiku). |
+| `xhigh` | Deep reasoning | blocker-specialist, spec-writer, designer. **Fable 5, Opus 5, Opus 4.7+ e Sonnet 5** (não Sonnet 4.6, Opus 4.6, Haiku). |
 | `max` | No ceiling on reasoning | Casos extremos. Retorno decrescente documentado — não usar como default. |
 
 ---
