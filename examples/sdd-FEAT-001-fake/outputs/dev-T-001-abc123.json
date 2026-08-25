@@ -28,6 +28,10 @@
       "duration_ms": 1240
     }
   ],
-  "files_changed": ["src/routes/health.ts", "src/routes/health.test.ts"],
-  "next_role": "code-reviewer"
+  "files_changed": [
+    "src/routes/health.ts",
+    "src/routes/health.test.ts"
+  ],
+  "next_role": "code-reviewer",
+  "usage": null
 }

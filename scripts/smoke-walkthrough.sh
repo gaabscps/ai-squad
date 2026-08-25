@@ -134,7 +134,7 @@ done
 if command -v npx >/dev/null 2>&1; then
   for op in "$SDD_EXAMPLE"/outputs/*.json "$DISC_EXAMPLE"/outputs/*.json; do
     name=$(basename "$op")
-    check "$name validates against canonical schema (ajv)" "npx -y -p ajv-cli ajv validate -s '$SCHEMA' -d '$op'"
+    check "$name validates against canonical schema (ajv)" "npx -y -p ajv-cli ajv validate --spec=draft2020 -s '$SCHEMA' -d '$op'"
   done
 fi
 
