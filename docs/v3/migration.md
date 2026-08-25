@@ -75,7 +75,7 @@ contexto curado (reuse-map) → implementa → roda testes/preview do AC → ver
 
 ### Fase 1: /implementer vira o caminho padrão
 
-- [ ] `squads/sdd/templates/tasks.md`: adicionar campo obrigatório de verificação executável por T-XXX (comando de teste/preview que prova o AC).
+- [x] `squads/sdd/templates/tasks.md`: adicionar campo obrigatório de verificação executável por T-XXX (comando de teste/preview que prova o AC). Feito em 2026-08-25: campo `Verify:` na convenção e nos 6 exemplos do template; exemplo fake atualizado; check mecânico no smoke (60/60).
 - [ ] `squads/sdd/skills/task-builder/`: exigir e validar esse campo; task sem verificação executável não é aprovável.
 - [ ] `squads/sdd/skills/implementer/`: rodar a verificação da task no loop (verde/vermelho) antes do Checkpoint B.
 - [ ] `squads/sdd/skills/implementer/`: commit por task após aprovação humana no Checkpoint B (revisar `squads/sdd/hooks/block-git-write.py` para permitir esse commit específico).
@@ -117,18 +117,19 @@ contexto curado (reuse-map) → implementa → roda testes/preview do AC → ver
 2. **Nenhum commit sem aprovação humana do diff.** Commit por task acontece DEPOIS do Checkpoint B, nunca antes.
 3. **Freshness check Discovery → spec permanece manual** (humano relê o memo).
 4. **aiOS sempre ligado** nas sessões de migração e nas features piloto: sem dados, a Fase 4 não tem veredito.
-5. **Smoke tests do repo continuam passando** (hoje 59/59) ao fim de cada item de fase.
+5. **Smoke tests do repo continuam passando com ZERO fails** ao fim de cada item de fase (o total de checks pode crescer; hoje são 60).
 6. **Strangler:** nada é apagado até o critério da fase mandar; deprecated primeiro, delete depois.
 
 ---
 
 ## 6. Estado atual (seção viva; atualizar TODA sessão)
 
-- **Fase corrente:** 0. Plano aprovado, nenhum item de fase iniciado.
-- **Próximo passo:** Fase 1, item 1 (campo de verificação executável em `templates/tasks.md`).
+- **Fase corrente:** 1 (em andamento; item 1 concluído).
+- **Próximo passo:** Fase 1, item 2 (task-builder exige e valida o campo `Verify:`; task sem verificação executável não é aprovável).
 - **Bloqueios:** nenhum.
 - **Histórico de sessões:**
   - 2026-08-25: avaliação do workflow vs práticas Anthropic/OpenAI/Google; definição do modelo V3; criação deste documento e do artefato visual.
+  - 2026-08-25 (mesma sessão): tudo migrado para a `main` (fast-forward da `feat/i18n-bilingue-aios`); consertado o smoke (ajv rodava com dialeto draft-07 contra schema draft 2020-12, mascarando 6 packets de exemplo sem `usage`); Fase 1 item 1 entregue; smoke 60/60.
 
 ---
 
@@ -141,3 +142,5 @@ contexto curado (reuse-map) → implementa → roda testes/preview do AC → ver
 - **2026-08-25 · Commit por task.** Razão: lote pequeno (DORA); revisão de mega-diff vira carimbo.
 - **2026-08-25 · Validação final por dados do aiOS, não por convicção.** Razão: a própria migração segue a regra do modelo: medir antes de confiar.
 - **2026-08-25 · Doc em português.** Razão: consumidor é o Gabriel e as sessões dele; entendimento vale mais que convenção do repo aqui.
+- **2026-08-25 · Campo chama `Verify:` e é validado por check mecânico no smoke.** Razão: seguir o vocabulário em inglês do template, e transformar a regra "AC que não roda não entra" em contrato verificável (grep no smoke conta 1 `Verify:` por `## T-XXX`), não em prosa.
+- **2026-08-25 · Invariante 5 recalibrado: smoke passa de 59 para 60 checks.** Razão: a checagem nova do `Verify:` entra no contrato; o número do invariante acompanha o total corrente do smoke, o que importa é ZERO fails.

@@ -1,6 +1,6 @@
 # ai-squad
 
-![version](https://img.shields.io/badge/version-v0.4-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![smoke](https://img.shields.io/badge/smoke-59%2F59%20PASS-brightgreen) ![claude code](https://img.shields.io/badge/built%20for-Claude%20Code-orange)
+![version](https://img.shields.io/badge/version-v0.4-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![smoke](https://img.shields.io/badge/smoke-60%2F60%20PASS-brightgreen) ![claude code](https://img.shields.io/badge/built%20for-Claude%20Code-orange)
 
 > **A structured workflow for AI-assisted development — from fuzzy idea to shipped code.**
 >

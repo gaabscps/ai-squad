@@ -18,12 +18,14 @@ parent_plan: PLAN-FEAT-001
 ## T-001 [P] [US-001] Implement /health route handler with tests
 **Files:** src/routes/health.ts, src/routes/health.test.ts
 **AC covered:** AC-001, AC-002, AC-003
+**Verify:** npx vitest run src/routes/health.test.ts
 **Estimated complexity:** small
 
 ## T-002 [US-001] Wire /health into main router
 **Files:** src/router.ts
 **Depends on:** T-001
 **AC covered:** AC-001
+**Verify:** npm test
 **Estimated complexity:** small
 
 ---

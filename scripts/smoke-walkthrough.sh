@@ -61,6 +61,7 @@ check "tasks.md has approved status" "grep -q 'status: approved' '$SDD_EXAMPLE/t
 check "tasks.md has at least one T-XXX" "grep -qE '## T-[0-9]{3}' '$SDD_EXAMPLE/tasks.md'"
 check "tasks.md has Files: field" "grep -q 'Files:' '$SDD_EXAMPLE/tasks.md'"
 check "tasks.md has AC covered: field" "grep -q 'AC covered:' '$SDD_EXAMPLE/tasks.md'"
+check "tasks.md has Verify: field on every task (V3)" "[ \$(grep -cE '^## T-[0-9]{3}' '$SDD_EXAMPLE/tasks.md') -eq \$(grep -c '^\*\*Verify:\*\*' '$SDD_EXAMPLE/tasks.md') ]"
 
 echo ""
 echo "[Phase 4] Session + Inputs + Outputs + Handoff"

@@ -21,6 +21,7 @@ parent_plan: PLAN-FEAT-XXX
 > - `[US-XXX]` — references a user story from the Spec (omit for Setup/Foundational tasks)
 > - `Files:` — **exact file paths** (no globs); becomes `scope_files` in the Work Packet
 > - `AC covered:` — every AC from the Spec MUST appear in ≥1 task's list; becomes `ac_scope` in the Work Packet
+> - `Verify:` — **executable verification**: command(s) that must exit 0 to prove this task's ACs (test run, build, script). Required — a task without an executable verification is not approvable (V3: an AC that cannot run does not enter a task). `/implementer` runs it in the red/green loop and it gates Checkpoint B; prose is not verification.
 > - `Depends on:` — declares ordering; predecessor must be `done` before this task starts
 > - `Estimated complexity:` — small | medium | large (informational)
 > - `Tier:` — T1 | T2 | T3 | T4 (canonical complexity tier; orchestrator reads this to select `model`/`effort` per the Tier × Loop table in `shared/concepts/effort.md`). Required for `/orchestrator`. Set by `/task-builder` (or by `/pm` in autonomous mode). Reclassify dynamically when reviewer findings reveal higher complexity.
@@ -34,6 +35,7 @@ parent_plan: PLAN-FEAT-XXX
 ## T-001 [P] <short imperative title>
 **Files:** <exact path>, <exact path>
 **AC covered:** —
+**Verify:** <command that must exit 0, e.g. `npm run build`>
 **Estimated complexity:** small
 
 ---
@@ -43,6 +45,7 @@ parent_plan: PLAN-FEAT-XXX
 ## T-002 <short imperative title>
 **Files:** <exact path>
 **AC covered:** <AC-XXX>
+**Verify:** <command that must exit 0, e.g. `npx vitest run <path>`>
 **Estimated complexity:** medium
 
 ---
@@ -52,17 +55,20 @@ parent_plan: PLAN-FEAT-XXX
 ## T-003 [P] [US-001] <short imperative title>
 **Files:** <exact path>, <exact path>
 **AC covered:** <AC-XXX>, <AC-XXX>
+**Verify:** <command that must exit 0, e.g. `npx vitest run <path>`>
 **Estimated complexity:** medium
 
 ## T-004 [P] [US-001] <short imperative title>
 **Files:** <exact path>
 **AC covered:** <AC-XXX>
+**Verify:** <command that must exit 0, e.g. `npx vitest run <path>`>
 **Estimated complexity:** small
 
 ## T-005 [US-001] <short imperative title>
 **Files:** <exact path>, <exact path>
 **Depends on:** T-003, T-004
 **AC covered:** <AC-XXX>
+**Verify:** <command that must exit 0, e.g. `npx vitest run <path>`>
 **Estimated complexity:** large
 
 ---
@@ -72,6 +78,7 @@ parent_plan: PLAN-FEAT-XXX
 ## T-006 [US-002] <short imperative title>
 **Files:** <exact path>
 **AC covered:** <AC-XXX>
+**Verify:** <command that must exit 0, e.g. `npx vitest run <path>`>
 **Estimated complexity:** medium
 
 ---
